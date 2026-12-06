@@ -1,0 +1,15 @@
+# Секреты
+.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Журнал событий агента (создаётся при запуске)
+logs/
+
+# macOS
+.DS_Store
