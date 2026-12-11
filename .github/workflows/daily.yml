@@ -1,0 +1,44 @@
+name: Spektr daily checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 12-16 12 *'
+permissions:
+  contents: write
+concurrency:
+  group: spektr-daily
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check project dates
+        id: window
+        run: |
+          day=$(TZ=Europe/Moscow date +%F)
+          if [[ "$day" < 2026-12-12 || "$day" > 2026-12-16 ]]; then exit 0; fi
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.day != ''
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Test and record results
+        if: steps.window.outputs.day != ''
+        env:
+          DAY: ${{ steps.window.outputs.day }}
+        run: |
+          set -euo pipefail
+          mkdir -p docs/runs
+          report="docs/runs/$DAY.txt"
+          tmp=$(mktemp)
+          python3 checks.py > "$tmp"
+          printf '/ticket сбой Б\n/exit\n' | python3 main.py --db "$RUNNER_TEMP/demo.sqlite" >> "$tmp"
+          python3 verify.py "$RUNNER_TEMP/demo.sqlite" >> "$tmp"
+          cat "$tmp"
+          if [[ -f "$report" ]]; then exit 0; fi
+          mv "$tmp" "$report"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "$report"
+          git commit -m "test: результаты проверок за $DAY"
+          git push
