@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sqlite3
 from datetime import datetime, timezone
 
@@ -12,12 +14,41 @@ def connect(path):
             code TEXT PRIMARY KEY, category TEXT, zone TEXT, status TEXT
         );
     """)
+    try:
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            columns = {row[1] for row in db.execute("PRAGMA table_info(events)")}
+            if "hash" not in columns and "prev_hash" not in columns:
+                db.execute("ALTER TABLE events ADD COLUMN prev_hash TEXT")
+                db.execute("ALTER TABLE events ADD COLUMN hash TEXT")
+                previous = GENESIS
+                for index, *values in db.execute("SELECT rowid, "+FIELDS+" FROM events ORDER BY rowid"):
+                    current = digest(values, previous)
+                    db.execute("UPDATE events SET prev_hash=?, hash=? WHERE rowid=?", (previous,current,index))
+                    previous = current
+    except Exception:
+        db.close()
+        raise
     return db
+
+
+GENESIS = "0"*64
+FIELDS = "case_id,activity,timestamp,category,action"
+
+
+def digest(values, previous):
+    payload = json.dumps([previous, *values], ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def event(db, case, activity, category, action):
     now = datetime.now(timezone.utc).isoformat()
-    db.execute("INSERT INTO events VALUES (?,?,?,?,?)", (case, activity, now, category, action))
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
+    tail = db.execute("SELECT hash FROM events ORDER BY rowid DESC LIMIT 1").fetchone()
+    previous = tail[0] if tail else GENESIS
+    values = (case, activity, now, category, action)
+    db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?)", (*values, previous, digest(values, previous)))
 
 
 def report(db):
