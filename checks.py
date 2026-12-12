@@ -44,4 +44,12 @@ def run():
 
 
 if __name__ == '__main__':
+    import unittest
+    import test_support
+
     run()
+    suite = unittest.defaultTestLoader.loadTestsFromModule(test_support)
+    result = unittest.TextTestRunner().run(suite)
+    if not result.wasSuccessful():
+        raise SystemExit(1)
+    print('Проверены 60 вопросов, /rules, вызов дежурного и итоговые счётчики.')
