@@ -27,3 +27,4 @@ target/
 .wrangler/
 events.csv
 spektr-events*.json
+/sample.csv

@@ -4,7 +4,7 @@ import json
 import urllib.request
 from pathlib import Path
 from agent import FAQ, HELP, handle
-from journal import connect
+from journal import connect, event
 
 
 def local_model(name):
@@ -36,8 +36,15 @@ def main():
             print(*ticket)
     elif args.close:
         with db:
-            cursor = db.execute("UPDATE tickets SET status='закрыта' WHERE code=?", (args.close,))
-        print('Закрыта.' if cursor.rowcount else 'Код не найден.')
+            row = db.execute(
+                "UPDATE tickets SET status='закрыта' WHERE code=? AND status='в очереди'",
+                (args.close,))
+            ticket = db.execute("SELECT category FROM tickets WHERE code=?", (args.close,)).fetchone()
+            if row.rowcount:
+                event(db, args.close, 'закрытие', ticket[0], 'закрыта')
+                print('Закрыта.')
+            else:
+                print('Уже закрыта.' if ticket else 'Код не найден.')
     elif args.export:
         with args.export.open('w', encoding='utf-8-sig', newline='') as file:
             rows = db.execute('SELECT * FROM events ORDER BY rowid')
