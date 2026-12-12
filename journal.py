@@ -56,4 +56,13 @@ def report(db):
         SELECT category, action, count(*) FROM events
         WHERE activity='решение' AND category!='отчёт' GROUP BY category, action ORDER BY category, action
     """)
-    return '\n'.join(f'{cat} / {action}: {n}' for cat, action, n in rows) or 'Журнал пуст.'
+    details = []
+    total = transferred = 0
+    for cat, action, count in rows:
+        details.append(f'{cat} / {action}: {count}')
+        total += count
+        if action == 'передано':
+            transferred += count
+    if not total:
+        return 'Журнал пуст.'
+    return '\n'.join([f'Обращений: {total}. Передано дежурному: {transferred}.', *details])
