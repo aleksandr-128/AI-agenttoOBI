@@ -476,6 +476,70 @@ async function fromGroq(question, key) {
   return {answer:faq[Number(number) - 1]?.[1]};
 }
 
+const genesis = "0".repeat(64);
+
+async function eventHash(entry) {
+  const values = [entry.prev_hash, entry.seq, entry.timestamp, entry.category,
+    entry.action, entry.reason, entry.zone, entry.ticket, entry.status];
+  const bytes = new TextEncoder().encode(JSON.stringify(values));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function currentTicket(db, code) {
+  return db.prepare("SELECT * FROM events WHERE ticket=? ORDER BY seq DESC LIMIT 1").bind(code).first();
+}
+
+// A ticket is an event. Its latest event determines its current state.
+async function appendEvent(db, event, expectedStatus) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const tail = await db.prepare("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1").first();
+    if (expectedStatus && (await currentTicket(db,event.ticket))?.status !== expectedStatus) return false;
+    const entry = {
+      seq:(tail?.seq ?? 0) + 1, timestamp:new Date().toISOString(),
+      category:event.category, action:event.action, reason:event.reason ?? "",
+      zone:event.zone ?? "", ticket:event.ticket ?? "", status:event.status ?? "",
+      prev_hash:tail?.hash ?? genesis
+    };
+    entry.hash = await eventHash(entry);
+    // Compare and append in one statement. Recompute the link after competing writes.
+    const result = await db.prepare(
+      "INSERT INTO events (seq,timestamp,category,action,reason,zone,ticket,status,prev_hash,hash) " +
+      "SELECT ?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT hash FROM events ORDER BY seq DESC LIMIT 1),?)=?"
+    ).bind(entry.seq,entry.timestamp,entry.category,entry.action,entry.reason,entry.zone,
+      entry.ticket,entry.status,entry.prev_hash,entry.hash,genesis,entry.prev_hash).run();
+    if (result.meta.changes === 1) return true;
+  }
+  throw new Error("Journal busy");
+}
+
+async function summary(db) {
+  const {results} = await db.prepare(
+    "SELECT category, COUNT(*) AS count, SUM(action='передано человеку') AS sent, " +
+    "SUM(action='запасной ответ') AS fallback FROM events " +
+    "WHERE category NOT IN ('управление','отчёт') GROUP BY category ORDER BY category"
+  ).all();
+  const total = field => results.reduce((sum,row) => sum + row[field],0);
+  return ["Всего обращений: " + total("count"),
+    ...results.map(row => row.category + ": " + row.count),
+    "Передано человеку: " + total("sent"), "Запасных ответов: " + total("fallback")].join("\n");
+}
+
+async function readJournal(db) {
+  const rows = [];
+  let after = 0;
+  const last = await db.prepare("SELECT seq FROM events ORDER BY seq DESC LIMIT 1").first();
+  while (after < (last?.seq ?? 0)) {
+    const {results} = await db.prepare(
+      "SELECT * FROM events WHERE seq>? AND seq<=? ORDER BY seq LIMIT 500"
+    ).bind(after,last.seq).all();
+    if (!results.length) throw new Error("Incomplete journal");
+    rows.push(...results);
+    after = results.at(-1).seq;
+  }
+  return rows;
+}
+
 async function ask(request, env) {
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({}, 403);
