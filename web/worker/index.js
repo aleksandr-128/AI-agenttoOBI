@@ -262,6 +262,15 @@ button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #78abfa;outline-offset:3px}
 .example{border-radius:12px;border:1px solid var(--line);font-size:14px;padding:10px 15px}
 .privacy{color:var(--muted);font-size:14px;margin:12px 4px 0}
+#faq{width:min(580px,94vw);max-height:82dvh;border:0;border-radius:20px;padding:20px;color:var(--navy)}
+#faq[open]{display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
+#faq::backdrop{background:#071d4170}
+#faq h2{margin:0;font-size:21px}
+#faq header{padding:0}
+#faq-close{padding:9px;font-size:14px;border-radius:8px}
+#faq-search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+#faq-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:4px}
+#faq-list button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
 article{border-radius:24px;background:white;box-shadow:0 15px 48px #113e7a0e;overflow:hidden}
 .hero{background:linear-gradient(112deg,#042e79 0%,#0648b0 55%,#0861ce);position:relative;isolation:isolate;color:white;padding:42px 44px;overflow:hidden}
 .hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-2}
@@ -329,6 +338,7 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 <div id="messages" role="log" aria-live="polite"><div class="msg">Здравствуйте! Помогу с Wi-Fi, подключением устройств и вопросами по заявкам. Что случилось?</div></div>
 <div id="pending" role="status" hidden><span></span><span></span><span></span> Ищу ответ</div>
 <div class="examples" id="examples">
+<button type="button" class="example" data-question="/faq" aria-haspopup="dialog">Все вопросы</button>
 <button type="button" class="example" data-question="Как называется наша сеть?">Название Wi-Fi</button>
 <button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?">Забыл пароль</button>
 <button type="button" class="example" data-question="Где посмотреть, взяли ли заявку в работу?">Статус заявки</button>
@@ -337,8 +347,38 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 <p class="privacy">Для подбора ответа вопрос передаётся в Groq. Не указывайте пароли и личные данные.</p>
 </section>
 </article></main>
+<dialog id="faq" aria-labelledby="faq-title">
+<header><h2 id="faq-title">Все вопросы</h2><button id="faq-close" type="button">Закрыть</button></header>
+<input type="search" id="faq-search" aria-label="Поиск по вопросам" placeholder="Поиск по вопросам" autofocus>
+<div id="faq-list"></div>
+</dialog>
 <script>
 const byId = id => document.getElementById(id);
+const dialog = byId('faq');
+const search = byId('faq-search');
+const list = byId('faq-list');
+let questions = [];
+function renderQuestions() {
+  const normalize = value => value.toLowerCase().replaceAll('ё','е').replaceAll('-','');
+  const query = normalize(search.value.trim());
+  list.replaceChildren();
+  for (const question of questions) {
+    if (!normalize(question).includes(query)) continue;
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = question;
+    item.onclick = () => {
+      dialog.close();
+      byId('question').value = question;
+      byId('chat').requestSubmit();
+    };
+    list.append(item);
+  }
+  if (!list.children.length) list.textContent = 'Совпадений нет. Попробуйте другое слово.';
+  list.scrollTop = 0;
+}
+search.addEventListener('input', renderQuestions);
+byId('faq-close').onclick = () => dialog.close();
 function showMessage(text, kind, source) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
@@ -373,6 +413,12 @@ byId('chat').addEventListener('submit', async event => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error();
+    if (data.questions) {
+      questions = data.questions;
+      search.value = '';
+      renderQuestions();
+      dialog.showModal();
+    }
     showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : '');
   } catch {
     showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
@@ -440,6 +486,13 @@ async function ask(request, env) {
   try { question = JSON.parse(raw)?.question; } catch { return json({}, 400); }
   if (typeof question !== "string" || !question.trim() || question.length > 400) return json({}, 400);
 
+  if (/^\/faq[\s.!?,…]*$/i.test(question.trim())) {
+    return json({
+      answer:"Выберите вопрос из списка. Открыть его снова можно кнопкой «Все вопросы».",
+      source:"faq",
+      questions:faq.map(([title]) => title)
+    });
+  }
   const local = fromFaq(question);
   if (local) return json({answer:local,source:"faq"});
   const key = env?.GROQ_API_KEY;

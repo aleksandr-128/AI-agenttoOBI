@@ -28,6 +28,14 @@ console.log('Проверено вопросов из faq.json:', Object.keys(fa
 
 const originalFetch = globalThis.fetch;
 try {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw Error('Unexpected request'); };
+  for (const command of ['/faq', '/faq.', ' /FAQ! ', '/faq…']) {
+    const menu = await ask(command, 'gsk_test');
+    assert.deepEqual(menu.questions, Object.keys(faq));
+    assert.equal(menu.source, 'faq');
+  }
+  assert.equal(calls, 0);
   const question = 'Мобильник видит точку доступа, а лэптоп её не находит';
   globalThis.fetch = async (target, options) => {
     assert.equal(target, 'https://api.groq.com/openai/v1/chat/completions');
@@ -56,7 +64,10 @@ function makeControl() {
     value:'', children:[], handlers,
     addEventListener(name, callback) { handlers[name] = callback; },
     append(child) { this.children.push(child); },
-    focus() {}, setAttribute() {}
+    focus() {}, setAttribute() {},
+    replaceChildren() { this.children = []; },
+    showModal() { this.open = true; },
+    close() { this.open = false; }
   };
 }
 for (const [,id] of page.matchAll(/ id="([^"]+)"/g)) controls.set(id, makeControl());
@@ -67,7 +78,7 @@ script.runInNewContext({
   document:{getElementById:get, createElement:makeControl, addEventListener() {}},
   fetch: async (target, options) => {
     requests.push(options.headers['X-Spektr-Key']);
-    return Response.json({answer:'Ответ',source:'model'});
+    return Response.json(await ask(JSON.parse(options.body).question));
   }
 });
 assert.doesNotMatch(page, /GROQ_API_KEY|gsk_|X-Spektr-Key|type="password"/i);
@@ -78,3 +89,20 @@ for (let i=0; i<2; i++) {
 assert.deepEqual(requests,[undefined,undefined]);
 assert.equal(get('messages').children.length, 4);
 console.log('Чат отправляет вопросы без запроса ключа у посетителя.');
+
+const submit = () => get('chat').handlers.submit({preventDefault() {}});
+get('question').value = '/faq.';
+await submit();
+assert.equal(get('faq').open, true);
+assert.equal(get('faq-list').children.length, 60);
+get('faq-search').value = 'восстановить';
+get('faq-search').handlers.input();
+const [selected] = get('faq-list').children;
+assert.match(selected.textContent, /пароль/);
+let pending;
+get('chat').requestSubmit = () => { pending = submit(); };
+selected.onclick();
+await pending;
+assert.equal(get('faq').open, false);
+assert.equal(get('messages').children.at(-1).textContent, faq[selected.textContent]);
+console.log('Проверены команды FAQ, поиск и выбор вопроса.');
