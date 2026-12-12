@@ -82,6 +82,7 @@ python3 analyze.py docs/analysis/sample.csv
 - [Материалы опроса и вопросы для интервью](docs/survey/README.md)
 - [Журнал промптов](docs/prompt-log.md)
 - [Тест-план и результаты 22 сценариев](docs/test-plan.md)
+- [Три исправления с примерами до и после](docs/fixes.md)
 - [Отчёт, исправления и ограничения](docs/report.md)
 - [Анализ CSV и карта PM4Py](docs/analysis/README.md)
 - [Результаты GitHub Actions](docs/runs)
