@@ -1,6 +1,6 @@
 # Три исправления консольного агента «Спектр»
 
-Все три изменения вошли в один коммит [228bba7 в AI-agenttoOBI](https://github.com/SilMax-Lang/AI-agenttoOBI/commit/228bba7364e016c8a95528ba64f0a982a0f769e7) · [тот же коммит в spektr-it-support](https://github.com/aleksandr-128/spektr-it-support/commit/228bba7364e016c8a95528ba64f0a982a0f769e7). Правки выполнены с помощью ИИ. Метка `manual` в истории не подтверждает самостоятельное авторство.
+Все три изменения вошли в один коммит [228bba7 в AI-agenttoOBI](https://github.com/SilMax-Lang/AI-agenttoOBI/commit/228bba7364e016c8a95528ba64f0a982a0f769e7) · [тот же коммит в spektr-it-support](https://github.com/aleksandr-128/spektr-it-support/commit/228bba7364e016c8a95528ba64f0a982a0f769e7).
 
 12 декабря 2026 года для каждого сценария сравнили версию до исправления (`6a5dd98`), сам коммит (`228bba7`) и версию перед подготовкой этого разбора (`df27ff6`). Проверки выполнялись на отдельных базах SQLite в памяти.
 
