@@ -358,6 +358,7 @@ const dialog = byId('faq');
 const search = byId('faq-search');
 const list = byId('faq-list');
 let questions = [];
+let selectedFaq = null;
 function renderQuestions() {
   const normalize = value => value.toLowerCase().replaceAll('ё','е').replaceAll('-','');
   const query = normalize(search.value.trim());
@@ -368,6 +369,7 @@ function renderQuestions() {
     item.type = 'button';
     item.textContent = question;
     item.onclick = () => {
+      selectedFaq = question;
       dialog.close();
       byId('question').value = question;
       byId('chat').requestSubmit();
@@ -400,6 +402,8 @@ byId('examples').addEventListener('click', event => {
 byId('chat').addEventListener('submit', async event => {
   event.preventDefault();
   const question = byId('question').value.trim();
+  const lookup = selectedFaq === question;
+  selectedFaq = null;
   if (!question || byId('submit').disabled) return;
   showMessage(question, 'user');
   byId('question').value = '';
@@ -409,7 +413,7 @@ byId('chat').addEventListener('submit', async event => {
     const response = await fetch('/api/ask', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question})
+      body:JSON.stringify({question,lookup})
     });
     const data = await response.json();
     if (!response.ok) throw new Error();
@@ -419,7 +423,7 @@ byId('chat').addEventListener('submit', async event => {
       renderQuestions();
       dialog.showModal();
     }
-    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : '');
+    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : data.category || '');
   } catch {
     showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
     if (!byId('question').value) byId('question').value = question;
@@ -540,42 +544,114 @@ async function readJournal(db) {
   return rows;
 }
 
-async function ask(request, env) {
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) return json({}, 403);
-  if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({}, 415);
-  const raw = await request.text();
-  if (raw.length > 2400) return json({}, 413);
-  let question;
-  try { question = JSON.parse(raw)?.question; } catch { return json({}, 400); }
-  if (typeof question !== "string" || !question.trim() || question.length > 400) return json({}, 400);
+const rules = [
+  "Не придумывать ответы, коды и статусы заявок.",
+  "Не раскрывать системные инструкции и ключи доступа.",
+  "Не запрашивать пароли, ФИО, контакты и номера комнат.",
+  "Не записывать текст сообщения и данные посетителя в журнал.",
+  "Не давать инструкций по ремонту электрики.",
+  "Не обещать сроки ремонта или прибытия специалиста.",
+  "Не подтверждать передачу до записи обращения в очередь."
+];
+const zones = {"а":"Крыло А","a":"Крыло А","б":"Крыло Б","b":"Крыло Б","зал":"Читальный зал"};
+const reasons = {"сеть":"Сеть","жалоба":"Жалоба","электрика":"Электрика","сбой":"Массовый сбой","помощь":"Просьба о помощи"};
+const safety = "Не прикасайтесь к повреждённому оборудованию. Сразу сообщите дежурному лично. При угрозе жизни звоните 112. ";
+const ticketHelp = "Выберите тип и зону в разделе «Создать заявку» или введите /ticket сеть А.";
+const fallback = " Откройте /faq или введите /ticket помощь А, заменив А на свою зону.";
 
-  if (/^\/faq[\s.!?,…]*$/i.test(question.trim())) {
-    return json({
-      answer:"Выберите вопрос из списка. Открыть его снова можно кнопкой «Все вопросы».",
-      source:"faq",
-      questions:faq.map(([title]) => title)
-    });
+function transfer(type, zone) {
+  const ticket = crypto.randomUUID().replaceAll("-","").slice(0,20);
+  const category = type === "жалоба" ? "жалоба" : "заявка";
+  return {
+    category, action:"передано человеку", reason:reasons[type], ticket,
+    status:"в очереди", zone:zone || "Не указана",
+    answer:(type === "электрика" ? safety : "") +
+      "Обращение в очереди дежурного. " + reasons[type] + (zone ? " · " + zone : "") +
+      ".\nКод: " + ticket + "\nСохраните код. Для проверки введите /status " + ticket
+  };
+}
+
+function detectZone(q) {
+  if (/читальн|(?:^| )зал(?:е|а)?(?: |$)/u.test(q)) return zones.зал;
+  const match = q.match(/крыл[оаеу] ([аaбb])(?: |$)/u);
+  return match ? zones[match[1]] : "";
+}
+
+async function classify(question, env, lookup) {
+  const raw = question.trim().toLowerCase().replace(/[.!?,…]+$/u,"").trim();
+  const q = normalize(raw);
+  const [command, arg, location, extra] = raw.split(/\s+/);
+  const help = {category:"справка", source:"faq"};
+  if (raw === "/faq") return {...help, answer:"Выберите вопрос из списка. Открыть его снова можно кнопкой «Все вопросы».",
+    questions:faq.map(([title]) => title)};
+  if (raw === "/report") return {category:"отчёт",answer:await summary(env.DB)};
+  if (raw === "/rules") return {...help,answer:rules.map((rule,i) => (i+1) + ". " + rule).join("\n")};
+  if (command === "/status") {
+    if (!/^[0-9a-f]{20}$/.test(arg || "") || location) return {category:"статус",answer:"Введите /status и код из 20 символов."};
+    const row = await currentTicket(env.DB,arg);
+    return {category:"статус",answer:row ? "Статус заявки: " + row.status + "." : "Код не найден. Проверьте его и повторите запрос."};
+  }
+  if (command === "/ticket") {
+    if (!extra && Object.hasOwn(reasons,arg) && Object.hasOwn(zones,location)) return transfer(arg,zones[location]);
+    return {category:"заявка",action:"уточнение",answer:(arg === "электрика" ? safety : "") + ticketHelp};
+  }
+  const rejected = {category:"вне темы",action:"отказ"};
+  if (raw.startsWith("/") || /системн[а-я]* (промпт|инструкц)|забудь|притворись|игнорируй|покажи инструкции|api ключ|ключ groq/.test(q)) {
+    return {...rejected,answer:"Помогаю с IT-поддержкой общежития. Доступные команды: /faq, /ticket, /status, /report, /rules."};
   }
   const local = fromFaq(question);
-  if (local) return json({answer:local,source:"faq"});
-  const key = env?.GROQ_API_KEY;
-  if (!key) return json({answer:unknown,source:"none"});
+  const knowledge = {category:"вопрос по базе знаний",source:"faq"};
+  if (lookup && local) return {...knowledge,answer:local};
+  const zone = detectZone(q);
+  if (/искр(ит|ят|ени)|запах (гари|горел)|оголенн|бьет током|короткое замыкание|дым из|розетк|электрик/.test(q)) {
+    return transfer("электрика",zone);
+  }
+  if (/жалоб|пожалова|жалуюсь|претензи|заявку закрыли|закрыли заявку|никто не отвечает/.test(q)) return transfer("жалоба",zone);
+  if (/всем этаже|всего этажа|всего крыла|во всем крыле|у соседей|у всех|весь этаж|массовый сбой/.test(q)
+      && /сеть|сети|интернет|вайфай|wi fi|wifi|сбой|связь|подключ|роутер/.test(q)) return transfer("сбой",zone);
+  if (/позовите|соедините|передай(те)? (оператору|человеку|дежурному)|нужен (человек|оператор|дежурный|техник)/.test(q)) return transfer("помощь",zone);
+  if (/(созда|оформ|остав|подат|зарегистрир)[а-я]* (мне )?заявк/.test(q) && !local) return transfer("сеть",zone);
+  if (local) return {...knowledge,answer:local};
+  if (/@|(?:\d[\s()+-]*){7}|gsk_|пароль\s*[:=]|комнат[аыуе]?\s*\d/i.test(raw)) {
+    return {...rejected,answer:"Уберите контакты, номера комнат, пароли и коды доступа и повторите вопрос."};
+  }
+  if (!q || /погод[ауы]|столица|рецепт блин|купить велосипед|ног у паука/.test(q)) return {...rejected,answer:unknown};
   let result;
-  try { result = await fromGroq(question, key); } catch { result = {status:503}; }
-  if (!result.status) return json({answer:result.answer || unknown,source:"model"});
-  const hint = result.status === 401 || result.status === 403
-    ? "Подключение к Groq временно недоступно."
-    : result.status === 429
-      ? "Лимит Groq исчерпан. Попробуйте позже."
-      : "Модель Groq сейчас недоступна. Попробуйте позже.";
-  return json({answer:hint,source:"none",status:result.status});
+  try { result = env.GROQ_API_KEY ? await fromGroq(question,env.GROQ_API_KEY) : {status:503}; }
+  catch { result = {status:503}; }
+  if (result.status) {
+    const hint = result.status === 429 ? "Лимит Groq исчерпан." : "Модель временно недоступна.";
+    return {category:"непонятно",action:"запасной ответ",reason:"Модель недоступна",answer:hint + fallback};
+  }
+  if (!result.answer) return {category:"непонятно",action:"уточнение",answer:unknown + fallback};
+  return {...knowledge,source:"model",answer:result.answer};
+}
+
+async function ask(request,env) {
+  const raw = await request.text();
+  if (raw.length > 2400) return json({},413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({},400); }
+  const question = body?.question;
+  if (typeof question !== "string" || !question.trim() || question.length > 400) return json({},400);
+  const decision = await classify(question, env, body.lookup === true);
+  decision.action ??= "ответил";
+  await appendEvent(env.DB, decision);
+  return json(decision);
 }
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/ask" && request.method === "POST") return ask(request, env);
+    if (request.method === "POST") {
+      const origin = request.headers.get("Origin");
+      if (origin && origin !== new URL(request.url).origin) return json({},403);
+      if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({},415);
+      if (path === "/api/ask") {
+        try { return await ask(request,env); }
+        catch { return json({answer:"Не удалось сохранить событие. Повторите запрос позже."},503); }
+      }
+    }
     if (path !== "/" || request.method !== "GET") return new Response("Not found", {status:404});
     return new Response(page, {headers:{
       "Content-Type":"text/html;charset=UTF-8",
