@@ -706,25 +706,160 @@ async function ask(request,env) {
   return json(decision);
 }
 
+function html(content, status=200) {
+  return new Response(content,{status,headers:{
+    "Content-Type":"text/html;charset=UTF-8",
+    "Cache-Control":"no-store",
+    "Referrer-Policy":"no-referrer",
+    "X-Content-Type-Options":"nosniff",
+    "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+  }});
+}
+
+function adminPage(content, status=200) {
+  return html(`<!doctype html><html lang="ru"><head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Спектр · Дежурный</title>
+  <style>
+  *{box-sizing:border-box}body{margin:0;background:#eff4fb;color:#10294f;font:16px/1.5 system-ui,sans-serif}
+  main{max-width:980px;margin:32px auto;padding:0 16px}
+  header{background:linear-gradient(110deg,#042e79,#0861ce);color:white;padding:25px;border-radius:20px}
+  h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,5vw,36px)}h2{font-size:21px}
+  a,button{color:#064bb8;font:inherit;font-weight:600;cursor:pointer}
+  header a{color:white}button,.login{display:inline-block;background:#064bb8;color:white;border:0;border-radius:10px;padding:10px 14px;text-decoration:none}
+  button:disabled{opacity:.5}section{background:white;margin:16px 0;padding:20px;border-radius:18px}
+  .row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+  .row{padding:14px 0;border-top:1px solid #d7e3f3}
+  .row div{display:grid;gap:4px}small{font-size:14px;color:#516785}
+  #summary,#notice{white-space:pre-line}#notice{color:#8a2c20}
+  #report{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  #verify{margin:12px 0}#verified{overflow-wrap:anywhere}code{font-size:15px}
+  </style></head><body><main><header><h1>Спектр · Дежурный</h1><a href="/">В чат</a></header>${content}</main></body></html>`,status);
+}
+
+const dashboard = `
+<section><nav><h2>Очередь заявок</h2><button id="refresh">Обновить</button></nav>
+<p id="notice" role="status"></p><div id="queue">Загрузка…</div></section>
+<section id="report"><div><h2>Сводка за всё время</h2><div id="summary"></div></div>
+<div><h2>Журнал событий</h2><a href="/admin/events.json" download>Скачать JSON</a><br>
+<button id="verify">Проверить цепочку</button><div id="verified" role="status"></div></div></section>
+<script>
+const el = id => document.getElementById(id);
+async function request(path,options) {
+  const response = await fetch('/admin/' + path,options);
+  if (!response.ok) throw Error(response.status === 409 ? 'Статус уже изменился. Обновите очередь.' : 'Запрос не выполнен. Обновите страницу и проверьте вход.');
+  return response.json();
+}
+function node(tag,text) {
+  const part = document.createElement(tag);
+  part.textContent = text;
+  return part;
+}
+function renderTicket(item) {
+  const row = node('div','');
+  row.className = 'row';
+  const details = node('div','');
+  details.append(node('b',item.reason + ' · ' + item.zone),node('code',item.ticket),
+    node('small',new Date(item.created).toLocaleString('ru-RU') + ' · ' + item.status));
+  const accept = item.status === 'в очереди';
+  const change = node('button',accept ? 'Взять в работу' : 'Закрыть заявку');
+  change.onclick = async () => {
+    change.disabled = true;
+    try {
+      await request('change',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ticket:item.ticket,status:item.status})});
+      await refresh();
+    } catch (error) { el('notice').textContent = error.message; }
+    finally { change.disabled = false; }
+  };
+  row.append(details,change);
+  return row;
+}
+let revision = 0;
+async function refresh() {
+  const current = ++revision;
+  el('notice').textContent = '';
+  try {
+    const data = await request('queue');
+    if (current !== revision) return;
+    el('summary').textContent = data.summary;
+    el('queue').replaceChildren(...data.tickets.map(renderTicket));
+    if (!data.tickets.length) el('queue').textContent = 'Открытых заявок нет.';
+  } catch (error) { el('notice').textContent = error.message; }
+}
+el('refresh').onclick = refresh;
+el('verify').onclick = async () => {
+  el('verified').textContent = 'Идёт проверка…';
+  try { el('verified').textContent = (await request('verify')).message; }
+  catch (error) { el('verified').textContent = error.message; }
+};
+refresh();
+</script>`;
+
+async function admin(request,env,path) {
+  const user = request.headers.get("oai-authenticated-user-id");
+  const email = request.headers.get("oai-authenticated-user-email");
+  if (!user || !email || !env.ADMIN_EMAIL || email.toLowerCase() !== env.ADMIN_EMAIL.trim().toLowerCase()) {
+    if (path !== "/admin") return json({}, user ? 403 : 401);
+    if (user) return adminPage('<section>Доступ предоставлен владельцу сайта. <a target="_top" href="/signout-with-chatgpt?return_to=%2Fadmin">Сменить аккаунт</a></section>',403);
+    return adminPage('<section><h2>Кабинет дежурного</h2><p>Для доступа к очереди войдите с аккаунтом владельца сайта.</p><a class="login" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Войти через ChatGPT</a></section>');
+  }
+  const db = env.DB;
+  if (request.method === "GET") {
+    if (path === "/admin") return adminPage(dashboard);
+    if (path === "/admin/queue") {
+      const {results} = await db.prepare(
+        "SELECT e.ticket,e.zone,e.reason,e.status,t.created FROM events e JOIN " +
+        "(SELECT ticket,MIN(timestamp) AS created,MAX(seq) AS latest FROM events WHERE ticket<>'' GROUP BY ticket) t " +
+        "ON e.seq=t.latest WHERE e.status<>'закрыта' ORDER BY t.created"
+      ).all();
+      return json({tickets:results,summary:await summary(db)});
+    }
+    if (path === "/admin/events.json") {
+      const res = json(await readJournal(db));
+      res.headers.set("Content-Disposition",'attachment; filename="spektr-events.json"');
+      return res;
+    }
+    if (path === "/admin/verify") {
+      const entries = await readJournal(db);
+      let previous = genesis;
+      for (const [index,row] of entries.entries()) {
+        if (row.seq !== index+1 || row.prev_hash !== previous || row.hash !== await eventHash(row)) {
+          return json({ok:false,message:"Нарушена цепочка в строке " + (index+1)});
+        }
+        previous = row.hash;
+      }
+      return json({ok:true,message:"Цепочка корректна. Проверено записей: " + entries.length + ". SHA-256: " + previous});
+    }
+  }
+  if (request.method === "POST" && path === "/admin/change") {
+    if (request.headers.get("Origin") !== new URL(request.url).origin) return json({},403);
+    const data = await request.json().catch(() => null);
+    if (!/^[0-9a-f]{20}$/.test(data?.ticket ?? "")) return json({},400);
+    const row = await currentTicket(db,data.ticket);
+    if (!row || row.status !== data.status || row.status === "закрыта") return json({},409);
+    const next = row.status === "в очереди" ? "в работе" : "закрыта";
+    const saved = await appendEvent(db,{...row,category:"управление",action:next,status:next},row.status);
+    return saved ? json({status:next}) : json({},409);
+  }
+  return json({},404);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request,env) {
     const path = new URL(request.url).pathname;
     if (request.method === "POST") {
       const origin = request.headers.get("Origin");
       if (origin && origin !== new URL(request.url).origin) return json({},403);
       if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({},415);
-      if (path === "/api/ask") {
-        try { return await ask(request,env); }
-        catch { return json({answer:"Не удалось сохранить событие. Повторите запрос позже."},503); }
-      }
     }
-    if (path !== "/" || request.method !== "GET") return new Response("Not found", {status:404});
-    return new Response(page, {headers:{
-      "Content-Type":"text/html;charset=UTF-8",
-      "Cache-Control":"no-store",
-      "Referrer-Policy":"no-referrer",
-      "X-Content-Type-Options":"nosniff",
-      "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
-    }});
+    try {
+      if (path === "/admin" || path.startsWith("/admin/")) return await admin(request,env,path);
+      if (path === "/api/ask" && request.method === "POST") return await ask(request,env);
+      if (path === "/" && request.method === "GET") return html(page);
+      return json({},404);
+    } catch {
+      return json({answer:"Сервис временно недоступен. Попробуйте позже."},503);
+    }
   }
 };

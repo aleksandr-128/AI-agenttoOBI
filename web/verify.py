@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 FIELDS = ('seq', 'timestamp', 'category', 'action', 'reason', 'zone', 'ticket', 'status')
@@ -29,7 +30,7 @@ if __name__ == '__main__':
     parser.add_argument('--head', help='Ранее сохранённый хеш последней записи этого экспорта')
     args = parser.parse_args()
     try:
-        entries = json.loads(args.file.read_text(encoding='utf-8'))
+        entries = json.load(sys.stdin) if args.file == Path('-') else json.loads(args.file.read_text(encoding='utf-8'))
         head = verify(entries)
         if args.head and args.head != head:
             raise ValueError('Конечный хеш отличается от контрольного')

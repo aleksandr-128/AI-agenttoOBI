@@ -128,3 +128,39 @@ assert.equal(failed.action,'запасной ответ');
 assert.equal(DB.prepare('SELECT action FROM events ORDER BY seq DESC LIMIT 1').first().action,'запасной ответ');
 await Promise.all(Array.from({length:5}, () => ask('/report')));
 console.log('Обращения, передача дежурному, отчёт, отказ и запасной ответ проверены.');
+
+const owner = {'oai-authenticated-user-id':'test','oai-authenticated-user-email':'admin@example.test'};
+function admin(path,headers=owner,body) {
+  const options = body ? {method:'POST',body:JSON.stringify(body)} : {};
+  options.headers = {...headers,Origin:url,'Content-Type':'application/json'};
+  return site.fetch(new Request(url+'/admin'+path,options),{DB,ADMIN_EMAIL:'admin@example.test'});
+}
+for (const path of ['/events.json','/queue','/verify','/change']) {
+  assert.equal((await admin(path,{})).status,401);
+  assert.equal((await admin(path,{...owner,'oai-authenticated-user-email':'other@example.test'})).status,403);
+}
+const dashboard = await (await admin('')).text();
+new Script(dashboard.match(/<script>([\s\S]+)<\/script>/)[1]);
+const queue = await (await admin('/queue')).json();
+assert.equal(queue.tickets.length,4);
+const {ticket,status} = queue.tickets[0];
+assert.equal((await admin('/change',owner,{ticket,status})).status,200);
+assert.equal((await admin('/change',owner,{ticket,status})).status,409);
+assert.match((await ask('/status '+ticket)).answer,/в работе/);
+assert.equal((await admin('/change',owner,{ticket,status:'в работе'})).status,200);
+assert.equal((await (await admin('/queue')).json()).tickets.length,3);
+assert.match((await ask('/status '+ticket)).answer,/закрыта/);
+assert.equal((await (await admin('/verify')).json()).ok,true);
+const records = await (await admin('/events.json')).json();
+assert.doesNotMatch(JSON.stringify(records),/Мобильник|@example|gsk_test|Искрит розетка/i);
+const {spawnSync} = await import('node:child_process');
+const verifyScript = new URL('./verify.py',import.meta.url);
+function verifyExport(rows) {
+  return spawnSync('python3',[verifyScript.pathname,'-'],{input:JSON.stringify(rows),encoding:'utf8'});
+}
+assert.equal(verifyExport(records).status,0);
+records[1].action = 'изменено';
+assert.equal(verifyExport(records).status,1);
+DB.prepare("UPDATE events SET action='изменено' WHERE seq=2").run();
+assert.equal((await (await admin('/verify')).json()).ok,false);
+console.log('Доступ, очередь, смена статуса, экспорт и обнаружение изменения строки проверены.');
