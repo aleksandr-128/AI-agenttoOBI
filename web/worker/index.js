@@ -242,40 +242,153 @@ const faq = [
 ];
 
 const page = `<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Спектр · IT-поддержка</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спектр · Поддержка общежития</title>
 <style>
-:root{color-scheme:light;--ink:#15292e;--muted:#4a6369;--line:#cbd9d9;--teal:#08685e;--canvas:#edf5f3;--paper:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{width:min(100% - 32px,780px);margin:clamp(20px,7vw,72px) auto}
-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}.symbol{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--teal);color:white;font-size:26px;font-weight:750}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.04;letter-spacing:-.05em;margin:0}header p{margin:4px 0 0;color:var(--muted)}
-section,details{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,4vw,25px)}
-details{margin-top:14px}summary{cursor:pointer;font-weight:650}summary small{color:var(--muted);font-weight:500;float:right}
-#messages{min-height:180px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:1px 3px 8px;overflow-wrap:anywhere}
-.msg{max-width:90%;background:#edf5f3;border-radius:14px 14px 14px 4px;padding:12px 15px;align-self:flex-start;white-space:pre-wrap}
-.msg.user{background:#dcebed;align-self:flex-end;border-radius:14px 14px 4px 14px}
-.msg small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
-#examples{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 15px}
-button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--teal);color:#fff;font-weight:650}
-button:disabled{opacity:.55;cursor:wait}.example{border:1px solid var(--line);background:#fff;color:var(--teal);font-size:14px;text-align:left;padding:7px 10px}
-button.secondary{color:var(--teal);background:#edf5f3}
-form{display:flex;flex-wrap:wrap;gap:8px}input{flex:1;min-width:0;width:180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);background:#fff}
-:focus-visible{outline:2px solid #09645f;outline-offset:3px}.hint{margin:12px 0;color:var(--muted);font-size:14px}a{color:var(--teal)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none}
+:root{color-scheme:light;--blue:#064bb8;--navy:#0d2952;--line:#d7e3f3;--muted:#506683}
+*{box-sizing:border-box}
+body{margin:0;color:var(--navy);background:#eff4fb;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,calc(100% - 48px));margin:0 auto 36px}
+header,.brand,.controls,form,.tools,.examples{display:flex;align-items:center}
+header{padding:24px 0;justify-content:space-between;gap:12px}
+.brand{font-weight:680;gap:12px;font-size:17px;line-height:1.25}
+.mark{display:flex;align-items:center;justify-content:center;gap:3px;background:var(--blue);border-radius:11px;width:42px;height:42px;flex-shrink:0}
+.mark i{background:white;width:3px;border-radius:4px;height:11px;transform:skewX(-13deg);animation:wake .85s both}
+.mark i:nth-child(2){height:21px;animation-delay:.1s}.mark i:nth-child(3){height:26px;animation-delay:.2s}.mark i:last-child{height:16px;animation-delay:.3s}
+.brand small{display:block;color:var(--muted);font-size:13px;font-weight:450;margin-top:3px}
+button,input{font:inherit}button{cursor:pointer;transition:background .2s,transform .2s;border:0;color:var(--blue);font-weight:600;background:white}
+button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
+button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #78abfa;outline-offset:3px}
+.tools{position:relative}.settings,.example{border-radius:12px;border:1px solid var(--line);font-size:14px;padding:10px 15px}
+.settings{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.settings svg{width:18px;height:18px}
+#panel{position:absolute;z-index:3;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 32px));padding:20px;border-radius:18px;background:white;box-shadow:0 12px 50px #08245329;border:1px solid var(--line);animation:rise .24s both}
+#panel p{font-size:14px;color:var(--muted);margin:10px 0 0}#panel input{margin-top:10px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line)}
+#disconnect{margin-top:10px;padding:6px 0}a{color:var(--blue)}
+article{border-radius:24px;background:white;box-shadow:0 15px 48px #113e7a0e;overflow:hidden}
+.hero{background:linear-gradient(112deg,#042e79 0%,#0648b0 55%,#0861ce);position:relative;isolation:isolate;color:white;padding:42px 44px;overflow:hidden}
+.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-2}
+.hero svg{position:absolute;height:100%;width:60%;right:-2%;bottom:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 21%)}
+.outline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.65s ease-out forwards}
+.facade{animation:appear 1.15s .26s both}
+h1{font-size:clamp(48px,7vw,72px);line-height:1.05;letter-spacing:-.05em;margin:0 0 10px}
+.hero p{margin:0;font-size:18px;font-weight:450;color:#d9ecff}
+.chat{padding:28px 36px 32px}
+#messages{max-height:46vh;min-height:175px;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:3px 4px 14px;scrollbar-width:thin}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-radius:4px 18px 18px;padding:15px 19px;background:#eff5ff;max-width:min(86%,550px);animation:rise .32s ease-out both}
+.msg.user{align-self:flex-end;background:var(--blue);color:white;border-radius:18px 4px 18px 18px}
+.msg small{display:block;font-size:13px;margin-top:6px;color:var(--muted)}
+.examples{flex-wrap:wrap;gap:9px;margin:12px 0 18px}
+.example{border-radius:22px;text-align:left;font-weight:500;animation:rise .42s .13s backwards}
+.example:nth-child(2){animation-delay:.21s}.example:nth-child(3){animation-delay:.29s}
+form{padding:7px;gap:8px;border:1px solid #b9cee8;border-radius:16px;transition:box-shadow .2s}
+form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
+#question{flex:1;min-width:0;border:0;background:transparent;padding:10px;outline:none;color:var(--navy)}
+#submit{background:var(--blue);color:white;border-radius:11px;padding:12px 20px}
+#submit:hover{background:#053982}
+#pending{margin:0 0 10px 6px;font-size:14px;color:var(--muted)}
+#pending span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 2px;animation:pulse 1s infinite alternate}
+#pending span:nth-child(2){animation-delay:.18s}#pending span:nth-child(3){animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes pulse{from{opacity:.3}to{transform:translateY(-5px)}}
+@keyframes wake{from{transform:skewX(-13deg) scaleY(.1)}}
+@media(max-width:670px){
+ main{width:calc(100% - 24px)}header{padding:16px 3px}.brand{font-size:14px;gap:8px}.brand small{font-size:12px}.mark{width:34px;height:36px}
+ .settings{padding:9px;font-size:13px;gap:5px}.hero{padding:29px 20px 34px}.hero p{font-size:15px;max-width:160px}
+ .hero svg{width:79%;right:-22%;height:88%;opacity:.8;mask-image:linear-gradient(90deg,transparent 7%,black 45%)}
+ .chat{padding:17px 13px}article{border-radius:18px}#messages{min-height:136px;max-height:39vh}.msg{padding:12px 14px;max-width:95%}
+ .examples{gap:6px}.example{font-size:14px;padding:7px 11px}#submit{padding:12px;font-size:14px}#question{padding:8px 4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
 </style></head>
-<body><main><header><span class="symbol" aria-hidden="true">С</span><div><h1>Спектр</h1><p>IT-поддержка общежития</p></div></header>
-<section aria-label="Чат со справочником">
-<div id="messages" role="log" aria-live="polite"><div class="msg">Спросите про Wi-Fi, подключение или заявки в общежитии.</div></div>
-<div id="examples" aria-label="Примеры вопросов"><button type="button" class="example">Как называется наша сеть?</button><button type="button" class="example">Мобильник видит точку доступа, а лэптоп её не находит</button></div>
-<form id="chat"><label for="question" class="sr">Вопрос</label><input id="question" placeholder="Напишите вопрос" maxlength="400" required><button id="submit" type="submit">Отправить</button></form></section>
-<details id="settings"><summary>Подключить модель Groq <small id="mode">Без ключа</small></summary>
-<p class="hint">Создайте ключ в <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Groq Console</a>. Пока вкладка открыта, ключ используется для запросов к Groq. При перезагрузке сайта нужно ввести его снова.</p>
-<form id="key-form"><label class="sr" for="key">Ключ Groq</label><input id="key" type="password" placeholder="Ключ gsk_…" autocomplete="off" spellcheck="false" maxlength="256" required><button type="submit">Подключить</button><button id="disconnect" class="secondary" type="button" hidden>Отключить</button></form>
-<p class="hint" id="key-status" role="status">Справочник доступен без ключа.</p>
-</details></main>
+<body><main>
+<header>
+<div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
+<div class="tools">
+<button id="settings" class="settings" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="15" r="5"/><path d="M10.5 11.5 20 2m-4 4 3 3m-6 0 2 2"/></svg><span id="mode">Ключ Groq</span></button>
+<div id="panel" hidden>
+<label for="key"><b>API-ключ Groq</b></label>
+<input id="key" type="password" placeholder="gsk_…" maxlength="256" autocomplete="off" spellcheck="false">
+<p id="key-status" role="status">Вставьте ключ и отправьте вопрос. Ключ действует до перезагрузки страницы.</p>
+<p>С ключом вопросы отправляются в Groq. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Получить ключ</a></p>
+<button type="button" id="disconnect" hidden>Удалить ключ</button>
+</div></div>
+</header>
+<article>
+<div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
+<svg viewBox="0 0 570 220" preserveAspectRatio="xMidYMax slice" fill="none" stroke="#abd9ff" stroke-width="1.2" aria-hidden="true">
+<defs>
+<pattern id="window" width="23" height="31" patternUnits="userSpaceOnUse"><path d="M4 5H17V25H4ZM4 12H17M10 5V25M2 27H19"/></pattern>
+<g id="column"><path d="M0 0H19V5H0ZM2 6H17L19 88H0ZM5 8L4 86M9 8V86M13 8L14 86M-2 89H21V95H-2Z"/></g>
+<g id="wing"><path d="M0 220V96H175V220" fill="url(#window)"/><path d="M0 96H175M0 91H175M0 125H175M0 155H175M0 186H175M0 191H175M0 215H175"/></g>
+</defs>
+<g opacity=".43"><path d="M322 0V220M145 0V220M496 0V220M0 73H570M0 198H570" stroke-dasharray="3 6"/><circle cx="322" cy="123" r="112"/><path d="M72 48H555M122 44V52M522 44V52"/></g>
+<g class="facade" opacity=".8"><use href="#wing" x="-4"/><use href="#wing" x="473"/>
+<path d="M126 220V75H202V220M442 220V75H518V220" fill="#0755b9"/>
+<path d="M133 220V94H194V220M450 220V94H511V220" fill="url(#window)"/>
+<path d="M120 75H205M120 81H205M439 75H524M439 81H524M126 92H197M447 92H518M126 184H196M448 184H518"/>
+<path d="M177 220V74L322 17L467 74V220" fill="#094ca8"/>
+<path d="M192 70L322 20L452 70ZM209 64L322 23L435 64ZM167 75H477V81H167ZM176 86H468V95H176Z"/>
+<circle cx="322" cy="48" r="12"/><path d="M322 36V60M310 48H334M296 47H254M348 47H390"/>
+<path d="M186 96H458V190H186Z" fill="url(#window)" opacity=".55"/>
+<g fill="#0648a0" transform="translate(189 97)"><use href="#column"/><use href="#column" x="35"/><use href="#column" x="70"/><use href="#column" x="105"/><use href="#column" x="142"/><use href="#column" x="177"/><use href="#column" x="212"/><use href="#column" x="247"/></g>
+<path d="M178 192H466M175 198H469M170 204H474M164 210H480M159 216H485"/></g>
+<path class="outline" stroke="#e3f4ff" stroke-width="1.8" pathLength="1" d="M0 90H120V73H164L322 12L480 73H524V90H570"/>
+</svg></div>
+<section class="chat" aria-label="Чат поддержки">
+<div id="messages" role="log" aria-live="polite"><div class="msg">Здравствуйте! Помогу с Wi-Fi, подключением устройств и вопросами по заявкам. Что случилось?</div></div>
+<div id="pending" role="status" hidden><span></span><span></span><span></span> Ищу ответ</div>
+<div class="examples" id="examples">
+<button type="button" class="example" data-question="Как называется наша сеть?">Название Wi-Fi</button>
+<button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?">Забыл пароль</button>
+<button type="button" class="example" data-question="Где посмотреть, взяли ли заявку в работу?">Статус заявки</button>
+</div>
+<form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit">Отправить</button></form>
+</section>
+</article></main>
 <script>
 const byId = id => document.getElementById(id);
-let apiKey = '';
+const panel = byId('panel');
+const keyInput = byId('key');
+function togglePanel(open) {
+  panel.hidden = !open;
+  byId('settings').setAttribute('aria-expanded', String(open));
+  if (open) keyInput.focus();
+}
+byId('settings').onclick = () => togglePanel(panel.hidden);
+document.addEventListener('click', event => {
+  if (!event.target.closest('.tools')) togglePanel(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !panel.hidden) {
+    togglePanel(false);
+    byId('settings').focus();
+  }
+});
+function validKey(key) {
+  return /^gsk_[a-zA-Z0-9_-]{1,250}$/.test(key);
+}
+function updateKey() {
+  const key = keyInput.value.trim();
+  byId('disconnect').hidden = !key;
+  byId('mode').textContent = validKey(key) ? 'Groq' : 'Ключ Groq';
+  byId('key-status').textContent = !key ? 'Ключ действует до перезагрузки страницы.' :
+    validKey(key) ? 'Ключ применится автоматически при отправке вопроса.' : 'Проверьте ключ. Он начинается с gsk_.';
+}
+keyInput.addEventListener('input', updateKey);
+keyInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && validKey(keyInput.value.trim())) {
+    togglePanel(false);
+    byId('question').focus();
+  }
+});
+byId('disconnect').onclick = () => {
+  keyInput.value = '';
+  updateKey();
+};
 function showMessage(text, kind, source) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
@@ -285,41 +398,30 @@ function showMessage(text, kind, source) {
     label.textContent = source;
     block.append(label);
   }
-  byId('messages').append(block);
-  block.scrollIntoView({block:'nearest'});
+  const log = byId('messages');
+  log.append(block);
+  log.scrollTop = log.scrollHeight;
 }
-byId('key-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const candidate = byId('key').value.trim();
-  if (!/^gsk_[a-zA-Z0-9_-]+$/.test(candidate)) {
-    byId('key-status').textContent = 'Проверьте ключ Groq. Он начинается с gsk_.';
-    return;
-  }
-  apiKey = candidate;
-  byId('key').value = '';
-  byId('disconnect').hidden = false;
-  byId('mode').textContent = 'Ключ введён';
-  byId('key-status').textContent = 'Задайте вопрос, чтобы проверить подключение.';
-});
-byId('disconnect').addEventListener('click', () => {
-  apiKey = '';
-  byId('disconnect').hidden = true;
-  byId('mode').textContent = 'Без ключа';
-  byId('key-status').textContent = 'Справочник доступен без ключа.';
-});
 byId('examples').addEventListener('click', event => {
-  if (!event.target.matches('button')) return;
-  byId('question').value = event.target.textContent;
+  if (!event.target.dataset.question || byId('submit').disabled) return;
+  byId('question').value = event.target.dataset.question;
   byId('chat').requestSubmit();
 });
 byId('chat').addEventListener('submit', async event => {
   event.preventDefault();
   const question = byId('question').value.trim();
   if (!question || byId('submit').disabled) return;
+  const apiKey = keyInput.value.trim();
+  if (apiKey && !validKey(apiKey)) {
+    updateKey();
+    togglePanel(true);
+    return;
+  }
+  togglePanel(false);
   showMessage(question, 'user');
   byId('question').value = '';
   byId('submit').disabled = true;
-  byId('submit').textContent = 'Ждём ответ…';
+  byId('pending').hidden = false;
   try {
     const response = await fetch('/api/ask', {
       method:'POST',
@@ -328,20 +430,20 @@ byId('chat').addEventListener('submit', async event => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error();
-    if (data.source === 'model' && apiKey) {
-      byId('mode').textContent = 'Модель отвечает';
-      byId('key-status').textContent = 'Модель подключена.';
+    if (apiKey && keyInput.value.trim() === apiKey) {
+      byId('key-status').textContent = data.source === 'model' ? 'Groq отвечает.' : 'Запрос к Groq не удался. Подробности в чате.';
     }
-    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Ответ из справочника · подобран моделью' : data.source === 'faq' ? 'Ответ из справочника' : '');
+    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : '');
   } catch {
-    showMessage('Не удалось получить ответ. Попробуйте отправить вопрос ещё раз.', 'assistant');
+    showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
+    if (!byId('question').value) byId('question').value = question;
   } finally {
     byId('submit').disabled = false;
-    byId('submit').textContent = 'Отправить';
-    byId('question').focus({preventScroll:true});
+    byId('pending').hidden = true;
   }
 });
-</script></body></html>`;
+</script></body></html>
+`;
 
 function json(data, status = 200) {
   return Response.json(data, {status, headers:{"Cache-Control":"no-store"}});
@@ -395,13 +497,13 @@ async function ask(request, env) {
 
   const local = fromFaq(question);
   const key = request.headers.get("X-Spektr-Key") || env?.GROQ_API_KEY;
-  if (!key) return json(local ? {answer:local,source:"faq"} : {answer:"В справочнике точного совпадения нет. Можно подключить Groq под чатом.",source:"none"});
-  if (!/^gsk_[a-zA-Z0-9_-]{1,250}$/.test(key)) return json({answer:"Проверьте ключ Groq в настройках под чатом.",source:"none"});
+  if (!key) return json(local ? {answer:local,source:"faq"} : {answer:"В справочнике точного совпадения нет. Для поиска с моделью введите ключ в меню «Ключ Groq» вверху страницы.",source:"none"});
+  if (!/^gsk_[a-zA-Z0-9_-]{1,250}$/.test(key)) return json({answer:"Проверьте ключ Groq в меню «Ключ Groq».",source:"none"});
   let result;
   try { result = await fromGroq(question, key); } catch { result = {status:503}; }
   if (!result.status) return json({answer:result.answer || unknown,source:"model"});
   const hint = result.status === 401 || result.status === 403
-    ? "Groq отклонил ключ. Проверьте его в настройках под чатом."
+    ? "Groq отклонил ключ. Проверьте его в меню «Ключ Groq»."
     : result.status === 429
       ? "Лимит Groq исчерпан. Попробуйте позже."
       : "Модель Groq сейчас недоступна. Попробуйте позже.";
