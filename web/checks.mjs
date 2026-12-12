@@ -77,7 +77,7 @@ const get = id => controls.get(id);
 const requests = [];
 const script = new Script(page.match(/<script>([\s\S]+)<\/script>/)[1]);
 script.runInNewContext({
-  document:{getElementById:get, createElement:makeControl, addEventListener() {}},
+  document:{querySelectorAll:() => [], getElementById:get, createElement:makeControl, addEventListener() {}},
   fetch: async (target, options) => {
     requests.push(options.headers['X-Spektr-Key']);
     return Response.json(await ask(JSON.parse(options.body).question));

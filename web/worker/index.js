@@ -308,6 +308,18 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
  .examples{gap:6px}.example{font-size:14px;padding:7px 11px}#submit{padding:12px;font-size:14px}#question{padding:8px 4px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
+.commands{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--line);padding:14px 0 0}
+.commands button,.commands a{padding:5px 0;font-size:14px;color:var(--blue)}
+.commands a{margin-left:auto}
+dialog{border:none;border-radius:20px;color:var(--navy);padding:24px;width:min(420px,95vw)}
+dialog h2{margin:0 0 16px}
+dialog::backdrop{background:#071d4170}
+dialog form{display:grid;gap:16px;border:0;padding:0}
+dialog form:focus-within{box-shadow:none}
+dialog select,dialog input{width:100%;margin-top:5px;padding:12px;border:1px solid #b9cee8;background:#fff;border-radius:10px;font:inherit;color:inherit}
+dialog form div{display:flex;justify-content:flex-end;gap:8px}
+dialog form button{padding:11px 15px;border-radius:10px}
+dialog form button:last-child{background:var(--blue);color:white}
 </style></head>
 <body><main>
 <header>
@@ -341,10 +353,39 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 <button type="button" class="example" data-question="/faq" aria-haspopup="dialog">Все вопросы</button>
 <button type="button" class="example" data-question="Как называется наша сеть?">Название Wi-Fi</button>
 <button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?">Забыл пароль</button>
-<button type="button" class="example" data-question="Где посмотреть, взяли ли заявку в работу?">Статус заявки</button>
+
 </div>
 <form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit">Отправить</button></form>
-<p class="privacy">Для подбора ответа вопрос передаётся в Groq. Не указывайте пароли и личные данные.</p>
+<p class="privacy">Вопросы вне справочника могут передаваться в Groq. Не указывайте пароли и личные данные.</p>
+<div class="commands">
+<button id="new-ticket" type="button">Создать заявку</button>
+<button id="check-status" type="button">Статус заявки</button>
+<button id="report" type="button">Отчёт</button>
+<button id="rules" type="button">Правила</button>
+<a href="/admin" target="_top">Дежурному</a>
+</div>
+<dialog id="ticket-dialog" aria-labelledby="ticket-title">
+<h2 id="ticket-title">Заявка дежурному</h2>
+<form id="ticket-form">
+<label>Тип обращения<select id="ticket-type">
+<option value="сеть">Проблема с сетью</option><option value="сбой">Массовый сбой</option>
+<option value="жалоба">Жалоба</option><option value="электрика">Электрика</option>
+<option value="помощь">Нужна помощь человека</option>
+</select></label>
+<label>Где возникла проблема?<select id="ticket-zone" required>
+<option value="">Выберите зону</option><option>А</option><option>Б</option><option value="зал">Читальный зал</option>
+</select></label>
+<p class="privacy">Дежурный учебного проекта увидит тип и зону. При опасности сразу сообщите дежурному общежития лично.</p>
+<div><button type="button" class="cancel">Отмена</button><button>Передать</button></div>
+</form>
+</dialog>
+<dialog id="status-dialog" aria-labelledby="status-title">
+<h2 id="status-title">Статус заявки</h2>
+<form id="status-form">
+<label>Код заявки<input id="ticket-code" required maxlength="20" pattern="[0-9a-fA-F]{20}" placeholder="20 символов" autocomplete="off"></label>
+<div><button type="button" class="cancel">Отмена</button><button>Проверить</button></div>
+</form>
+</dialog>
 </section>
 </article></main>
 <dialog id="faq" aria-labelledby="faq-title">
@@ -381,6 +422,30 @@ function renderQuestions() {
 }
 search.addEventListener('input', renderQuestions);
 byId('faq-close').onclick = () => dialog.close();
+function sendCommand(command) {
+  if (byId('submit').disabled) return;
+  byId('question').value = command;
+  byId('chat').requestSubmit();
+}
+byId('report').onclick = () => sendCommand('/report');
+byId('rules').onclick = () => sendCommand('/rules');
+byId('new-ticket').onclick = () => byId('ticket-dialog').showModal();
+byId('check-status').onclick = () => byId('status-dialog').showModal();
+for (const cancel of document.querySelectorAll('.cancel')) {
+  cancel.onclick = () => cancel.closest('dialog').close();
+}
+byId('ticket-form').onsubmit = event => {
+  event.preventDefault();
+  if (byId('submit').disabled) return;
+  byId('ticket-dialog').close();
+  sendCommand('/ticket ' + byId('ticket-type').value + ' ' + byId('ticket-zone').value);
+};
+byId('status-form').onsubmit = event => {
+  event.preventDefault();
+  if (byId('submit').disabled) return;
+  byId('status-dialog').close();
+  sendCommand('/status ' + byId('ticket-code').value.trim());
+};
 function showMessage(text, kind, source) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
@@ -417,6 +482,7 @@ byId('chat').addEventListener('submit', async event => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error();
+    if (data.ticket) byId('ticket-code').value = data.ticket;
     if (data.questions) {
       questions = data.questions;
       search.value = '';
