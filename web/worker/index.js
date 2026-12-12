@@ -250,7 +250,7 @@ const page = `<!doctype html>
 *{box-sizing:border-box}
 body{margin:0;color:var(--navy);background:#eff4fb;font:16px/1.5 system-ui,sans-serif}
 main{width:min(980px,calc(100% - 48px));margin:0 auto 36px}
-header,.brand,.controls,form,.tools,.examples{display:flex;align-items:center}
+header,.brand,.controls,form,.examples{display:flex;align-items:center}
 header{padding:24px 0;justify-content:space-between;gap:12px}
 .brand{font-weight:680;gap:12px;font-size:17px;line-height:1.25}
 .mark{display:flex;align-items:center;justify-content:center;gap:3px;background:var(--blue);border-radius:11px;width:42px;height:42px;flex-shrink:0}
@@ -260,12 +260,8 @@ header{padding:24px 0;justify-content:space-between;gap:12px}
 button,input{font:inherit}button{cursor:pointer;transition:background .2s,transform .2s;border:0;color:var(--blue);font-weight:600;background:white}
 button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #78abfa;outline-offset:3px}
-.tools{position:relative}.settings,.example{border-radius:12px;border:1px solid var(--line);font-size:14px;padding:10px 15px}
-.settings{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.settings svg{width:18px;height:18px}
-#panel{position:absolute;z-index:3;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 32px));padding:20px;border-radius:18px;background:white;box-shadow:0 12px 50px #08245329;border:1px solid var(--line);animation:rise .24s both}
-#panel p{font-size:14px;color:var(--muted);margin:10px 0 0}#panel input{margin-top:10px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line)}
-#disconnect{margin-top:10px;padding:6px 0}a{color:var(--blue)}
+.example{border-radius:12px;border:1px solid var(--line);font-size:14px;padding:10px 15px}
+.privacy{color:var(--muted);font-size:14px;margin:12px 4px 0}
 article{border-radius:24px;background:white;box-shadow:0 15px 48px #113e7a0e;overflow:hidden}
 .hero{background:linear-gradient(112deg,#042e79 0%,#0648b0 55%,#0861ce);position:relative;isolation:isolate;color:white;padding:42px 44px;overflow:hidden}
 .hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-2}
@@ -297,7 +293,7 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 @keyframes wake{from{transform:skewX(-13deg) scaleY(.1)}}
 @media(max-width:670px){
  main{width:calc(100% - 24px)}header{padding:16px 3px}.brand{font-size:14px;gap:8px}.brand small{font-size:12px}.mark{width:34px;height:36px}
- .settings{padding:9px;font-size:13px;gap:5px}.hero{padding:29px 20px 34px}.hero p{font-size:15px;max-width:160px}
+ .hero{padding:29px 20px 34px}.hero p{font-size:15px;max-width:160px}
  .hero svg{width:79%;right:-22%;height:88%;opacity:.8;mask-image:linear-gradient(90deg,transparent 7%,black 45%)}
  .chat{padding:17px 13px}article{border-radius:18px}#messages{min-height:136px;max-height:39vh}.msg{padding:12px 14px;max-width:95%}
  .examples{gap:6px}.example{font-size:14px;padding:7px 11px}#submit{padding:12px;font-size:14px}#question{padding:8px 4px}
@@ -307,15 +303,6 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 <body><main>
 <header>
 <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
-<div class="tools">
-<button id="settings" class="settings" aria-controls="panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="15" r="5"/><path d="M10.5 11.5 20 2m-4 4 3 3m-6 0 2 2"/></svg><span id="mode">Ключ Groq</span></button>
-<div id="panel" hidden>
-<label for="key"><b>API-ключ Groq</b></label>
-<input id="key" type="password" placeholder="gsk_…" maxlength="256" autocomplete="off" spellcheck="false">
-<p id="key-status" role="status">Вставьте ключ и отправьте вопрос. Ключ действует до перезагрузки страницы.</p>
-<p>С ключом вопросы отправляются в Groq. <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Получить ключ</a></p>
-<button type="button" id="disconnect" hidden>Удалить ключ</button>
-</div></div>
 </header>
 <article>
 <div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
@@ -347,48 +334,11 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 <button type="button" class="example" data-question="Где посмотреть, взяли ли заявку в работу?">Статус заявки</button>
 </div>
 <form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit">Отправить</button></form>
+<p class="privacy">Для подбора ответа вопрос передаётся в Groq. Не указывайте пароли и личные данные.</p>
 </section>
 </article></main>
 <script>
 const byId = id => document.getElementById(id);
-const panel = byId('panel');
-const keyInput = byId('key');
-function togglePanel(open) {
-  panel.hidden = !open;
-  byId('settings').setAttribute('aria-expanded', String(open));
-  if (open) keyInput.focus();
-}
-byId('settings').onclick = () => togglePanel(panel.hidden);
-document.addEventListener('click', event => {
-  if (!event.target.closest('.tools')) togglePanel(false);
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !panel.hidden) {
-    togglePanel(false);
-    byId('settings').focus();
-  }
-});
-function validKey(key) {
-  return /^gsk_[a-zA-Z0-9_-]{1,250}$/.test(key);
-}
-function updateKey() {
-  const key = keyInput.value.trim();
-  byId('disconnect').hidden = !key;
-  byId('mode').textContent = validKey(key) ? 'Groq' : 'Ключ Groq';
-  byId('key-status').textContent = !key ? 'Ключ действует до перезагрузки страницы.' :
-    validKey(key) ? 'Ключ применится автоматически при отправке вопроса.' : 'Проверьте ключ. Он начинается с gsk_.';
-}
-keyInput.addEventListener('input', updateKey);
-keyInput.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && validKey(keyInput.value.trim())) {
-    togglePanel(false);
-    byId('question').focus();
-  }
-});
-byId('disconnect').onclick = () => {
-  keyInput.value = '';
-  updateKey();
-};
 function showMessage(text, kind, source) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
@@ -411,13 +361,6 @@ byId('chat').addEventListener('submit', async event => {
   event.preventDefault();
   const question = byId('question').value.trim();
   if (!question || byId('submit').disabled) return;
-  const apiKey = keyInput.value.trim();
-  if (apiKey && !validKey(apiKey)) {
-    updateKey();
-    togglePanel(true);
-    return;
-  }
-  togglePanel(false);
   showMessage(question, 'user');
   byId('question').value = '';
   byId('submit').disabled = true;
@@ -425,14 +368,11 @@ byId('chat').addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/ask', {
       method:'POST',
-      headers:{'Content-Type':'application/json', ...(apiKey ? {'X-Spektr-Key':apiKey} : {})},
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({question})
     });
     const data = await response.json();
     if (!response.ok) throw new Error();
-    if (apiKey && keyInput.value.trim() === apiKey) {
-      byId('key-status').textContent = data.source === 'model' ? 'Groq отвечает.' : 'Запрос к Groq не удался. Подробности в чате.';
-    }
     showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : '');
   } catch {
     showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
@@ -468,9 +408,11 @@ async function fromGroq(question, key) {
     headers:{"Content-Type":"application/json",Authorization:"Bearer " + key},
     signal:AbortSignal.timeout(12000),
     body:JSON.stringify({
-      model:"llama-3.1-8b-instant",
+      model:"openai/gpt-oss-20b",
+      reasoning_effort:"low",
+      reasoning_format:"hidden",
       temperature:0,
-      max_completion_tokens:10,
+      max_completion_tokens:320,
       messages:[
         {role:"system",content:"Выбери один самый подходящий вопрос из списка. Верни только его номер или 0, если подходящего нет. Список:\n" +
           faq.map(([text], index) => (index + 1) + ". " + text).join("\n")},
@@ -478,7 +420,10 @@ async function fromGroq(question, key) {
       ]
     })
   });
-  if (!response.ok) return {status:response.status};
+  if (!response.ok) {
+    console.warn("Groq HTTP", response.status);
+    return {status:response.status};
+  }
   const data = await response.json();
   const number = data.choices?.[0]?.message?.content?.trim();
   if (!/^\d{1,2}$/.test(number || "")) return {status:502};
@@ -487,7 +432,7 @@ async function fromGroq(question, key) {
 
 async function ask(request, env) {
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({}, 403);
+  if (origin && origin !== new URL(request.url).origin) return json({}, 403);
   if (!request.headers.get("Content-Type")?.startsWith("application/json")) return json({}, 415);
   const raw = await request.text();
   if (raw.length > 2400) return json({}, 413);
@@ -496,18 +441,18 @@ async function ask(request, env) {
   if (typeof question !== "string" || !question.trim() || question.length > 400) return json({}, 400);
 
   const local = fromFaq(question);
-  const key = request.headers.get("X-Spektr-Key") || env?.GROQ_API_KEY;
-  if (!key) return json(local ? {answer:local,source:"faq"} : {answer:"В справочнике точного совпадения нет. Для поиска с моделью введите ключ в меню «Ключ Groq» вверху страницы.",source:"none"});
-  if (!/^gsk_[a-zA-Z0-9_-]{1,250}$/.test(key)) return json({answer:"Проверьте ключ Groq в меню «Ключ Groq».",source:"none"});
+  if (local) return json({answer:local,source:"faq"});
+  const key = env?.GROQ_API_KEY;
+  if (!key) return json({answer:unknown,source:"none"});
   let result;
   try { result = await fromGroq(question, key); } catch { result = {status:503}; }
   if (!result.status) return json({answer:result.answer || unknown,source:"model"});
   const hint = result.status === 401 || result.status === 403
-    ? "Groq отклонил ключ. Проверьте его в меню «Ключ Groq»."
+    ? "Подключение к Groq временно недоступно."
     : result.status === 429
       ? "Лимит Groq исчерпан. Попробуйте позже."
       : "Модель Groq сейчас недоступна. Попробуйте позже.";
-  return json({answer:local ? local + "\n\n" + hint : hint,source:local ? "faq" : "none"});
+  return json({answer:hint,source:"none",status:result.status});
 }
 
 export default {
