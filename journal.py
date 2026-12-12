@@ -54,6 +54,6 @@ def event(db, case, activity, category, action):
 def report(db):
     rows = db.execute("""
         SELECT category, action, count(*) FROM events
-        WHERE activity='решение' GROUP BY category, action ORDER BY category, action
+        WHERE activity='решение' AND category!='отчёт' GROUP BY category, action ORDER BY category, action
     """)
     return '\n'.join(f'{cat} / {action}: {n}' for cat, action, n in rows) or 'Журнал пуст.'

@@ -21,7 +21,7 @@ def route(db, message, case, model=None):
         return 'непонятно', 'отказ', 'Введите от 1 до 2000 символов.'
     if raw == '/report':
         return 'отчёт', 'ответ', report(db)
-    if raw == '/faq':
+    if raw.lower() in ('/faq', '/faq.'):
         return 'справка', 'ответ', '\n'.join(FAQ)
     if words[0] == '/status':
         row = db.execute('SELECT status FROM tickets WHERE code=?', (' '.join(words[1:]),)).fetchone()
@@ -45,6 +45,8 @@ def route(db, message, case, model=None):
     if model:
         try:
             index = model(q)
+            if type(index) is not int or not 0 <= index <= len(FAQ):
+                raise ValueError('Ответ модели вне диапазона FAQ')
         except (ValueError, KeyError, OSError, TypeError):
             return 'отказ модели', 'запасной ответ', 'Модель недоступна. Используйте /faq или /ticket сеть А.'
         if 1 <= index <= len(FAQ):
