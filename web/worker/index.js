@@ -268,7 +268,10 @@ function riverWall() {
     const t = 2*s/(1+s);
     return Math.round(x+(u-x)*t)+' '+Math.round(y+(v-y)*t);
   }
-  let seams='', vents='';
+  // Use the same edges as the glazing so the evening lights follow the perspective.
+  const litPanes = [[],[3,8,9,20,27],[2,13,16,24,25,30],[5,11,21,29],
+    [1,7,8,14,23,32],[4,10,19,25],[2,6,12,16,27,28]];
+  let seams='', vents='', lights='';
   for (let i=1;i<edges.length;i++) {
     const top=edges[i-1], base=edges[i];
     seams += 'M'+base.join(' ');
@@ -277,17 +280,26 @@ function riverWall() {
       const t=(j+(i%2 && i<7 ? .48 : 0))/count;
       const seam='M'+point(top,t)+'L'+point(base,t);
       seams+=seam;
+      if (litPanes[i]?.includes(j)) {
+        const right=t+1/count;
+        lights+=seam+'L'+point(base,right)+'L'+point(top,right)+'Z';
+      }
       if (j%3===1 && i!==7 && i!==9) {
         vents+=seam+'L'+point(base,t+.006)+'L'+point(top,t+.006)+'Z';
       }
     }
   }
-  return '<path fill="#d5faff" opacity=".62" stroke="none" d="'+vents+'"/>'+
+  return '<g class="evening" stroke="none"><path fill="#031e5f" opacity=".58" d="M95 0H1690V1135H95Z"/>'+
+    '<path fill="url(#room-light)" d="'+lights+'"/></g>'+
+    '<path fill="#d5faff" opacity=".62" stroke="none" d="'+vents+'"/>'+
     '<path stroke="#093d87" stroke-width="3" opacity=".88" d="'+seams+'"/>';
 }
 
 const spektr = `<svg class="spektr" viewBox="-90 -50 1990 1204" fill="none" stroke="#bceaff" stroke-width="3.3" stroke-linejoin="round" role="img" aria-label="Общежитие № 14 «Спектр» со стороны Госпитальной набережной, 4А, стр. 1">
 <defs>
+ <linearGradient id="room-light" x1="0" x2=".01" y1="0" y2="1" spreadMethod="reflect" gradientUnits="userSpaceOnUse" gradientTransform="scale(74)">
+  <stop stop-color="#ffe4a0"/><stop offset="1" stop-color="#ffac68" stop-opacity=".68"/>
+ </linearGradient>
  <linearGradient id="glass-front" x1=".2" y1="0" x2=".04" y2="1">
   <stop stop-color="#1552ae"/><stop offset=".27" stop-color="#4f99ee"/><stop offset=".5" stop-color="#a7e5ff"/><stop offset=".68" stop-color="#387cca"/><stop offset=".84" stop-color="#124592"/><stop offset="1" stop-color="#06205a"/>
  </linearGradient>
@@ -309,6 +321,10 @@ const spektr = `<svg class="spektr" viewBox="-90 -50 1990 1204" fill="none" stro
  <path fill="url(#silver)" d="M1056 109L1201 263 1260 514 1080 432Z"/>
  <path fill="#d7faff" stroke="none" opacity=".52" d="M888 132L948 95 942 192 895 229ZM965 229L1011 185 1046 199 1059 271 1008 248 976 282Z"/>
  <path fill="#082960" d="M879 215L922 345 884 344Z"/>
+ <g class="evening" stroke="none">
+  <path fill="#04255a" opacity=".5" d="M875 58L1056 109 1201 263 1260 514 884 344Z"/>
+  <path fill="#ffe1a6" d="M911 98L928 103 930 133 912 128ZM979 180L995 185 998 215 981 210ZM948 238L965 244 966 275 950 269ZM1018 266L1034 271 1037 303 1020 298Z"/>
+ </g>
  <g stroke="#194e98" stroke-width="2.6">
  ${glazing([875,58],[1056,109],[1080,432],[884,344],11,10)}
  ${glazing([1056,109],[1201,263],[1260,514],[1080,432],8,10)}
@@ -591,7 +607,9 @@ const appearanceCSS = `
  box-shadow:inset 0 1px 3px #a9d8ffa3,0 10px 24px #0204153b;
 }
 [data-theme=dark] .hero::after,[data-theme=dark] .hero::before{opacity:.66}
-[data-theme=dark] .spektr{filter:brightness(.89) saturate(1.25) drop-shadow(0 -2px 8px #54dfff3d)}
+.spektr .evening{opacity:0}
+[data-theme=dark] .evening{opacity:1}
+[data-theme=dark] .spektr{filter:brightness(.95) saturate(1.08) drop-shadow(0 -2px 8px #54dfff3d)}
 [data-theme=dark] .orb{box-shadow:inset 0 0 7px white,inset 0 -7px 10px #fff8,0 6px 38px #248dff94,0 6px 110px #7267ff73}
 [data-theme=dark] .orb:after{border-color:#b8defdbb;box-shadow:inset 3px 4px 5px #fff7,inset -3px -4px 5px #71aaff70,0 6px 24px #5084ff80}
 [data-theme=dark] :is(#welcome p,.brand small,.privacy,.admin small,#pending){color:#c7dcff}
@@ -608,12 +626,14 @@ const appearanceCSS = `
 [data-theme=dark] dialog :is(input,select,button),[data-theme=dark] #faq-list button{color:#eaf4ff;background:#172e58;border-color:#9fcbff61}
 [data-theme=dark] dialog form button:last-child{background:#1c5fdb}
 [data-theme=dark] #faq-list button:hover,[data-theme=dark] dialog button:hover{background:#244882}
-[data-theme=dark] .admin section>a{color:#b8e4ff}
+[data-theme=dark] .admin section>a:not(.login){color:#b8e4ff}
+[data-theme=dark] .admin :is(button:not(#theme),.login){background:linear-gradient(145deg,#1850be,#1535a8)}
 [data-theme=dark] #notice{color:#ffc1ab}
 [data-theme=dark] .admin .row{border-color:#cfe6ff45}
 [data-theme=dark] #theme:focus-visible{outline-color:#a6e3ff}
 @media(prefers-reduced-motion:no-preference){
  .sky{transition:filter .55s,opacity .55s}
+ .evening{transition:opacity .55s ease-out}
  .spektr,.orb,.pane{transition:filter .45s,box-shadow .45s}
 }
 `;
