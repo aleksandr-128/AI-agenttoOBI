@@ -92,15 +92,75 @@ function makeControl() {
 }
 for (const [,id] of page.matchAll(/ id="([^"]+)"/g)) controls.set(id, makeControl());
 const get = id => controls.get(id);
+const root = {dataset:{}};
+const saved = new Map();
+const themeStorage = {
+  setItem:(key,value) => saved.set(key,value),
+  getItem:key => saved.get(key)
+};
+const events = {};
+const browserEvents = {addEventListener:(name,fn) => {events[name]=fn;}};
+const theme = get('theme');
+const styles = new Map();
+Object.assign(theme,{
+  getBoundingClientRect:()=>({left:0,width:124,height:48}),
+  setPointerCapture() {},
+  setAttribute(name,value) { this[name]=value; },
+  removeAttribute(name) { delete this[name]; },
+  style:{setProperty:(name,value)=>styles.set(name,value),removeProperty:name=>styles.delete(name)}
+});
 const requests = [];
 const script = new Script(page.match(/<script>([\s\S]+)<\/script>/)[1]);
 script.runInNewContext({
-  document:{querySelectorAll:() => [], getElementById:get, createElement:makeControl, addEventListener() {}},
+  window:browserEvents,localStorage:themeStorage,
+  document:{documentElement:root, querySelectorAll:() => [], getElementById:get, createElement:makeControl, addEventListener() {}},
   fetch: async (target, options) => {
     requests.push(options.headers['X-Spektr-Key']);
     return Response.json(await ask(JSON.parse(options.body).question));
   }
 });
+const pointer = (type,clientX) => theme.handlers[type]({clientX,isPrimary:true,button:0,pointerId:7});
+const checkTheme = name => {
+  assert.equal(root.dataset.theme,name);
+  assert.equal(theme['aria-checked'],String(name==='dark'));
+};
+checkTheme('light');
+pointer('pointerdown',24);
+pointer('pointermove',60);
+assert.ok(Number(styles.get('--phase'))>0 && Number(styles.get('--phase'))<.5);
+pointer('pointermove',96);
+checkTheme('dark');
+assert.equal(saved.size,0);
+pointer('pointercancel',96);
+checkTheme('light');
+assert.equal(styles.size,0);
+pointer('pointerdown',24);
+pointer('pointerup',100);
+theme.handlers.click({detail:1});
+checkTheme('dark');
+assert.equal(saved.get('spektr.theme'),'dark');
+const restored = {dataset:{}};
+new Script(page.match(/<script data-palette>([\s\S]+?)<\/script>/)[1]).runInNewContext({
+  document:{documentElement:restored},localStorage:themeStorage
+});
+assert.equal(restored.dataset.theme,'dark');
+pointer('pointerdown',100);
+pointer('pointermove',18);
+theme.handlers.keydown({key:'Escape'});
+pointer('pointerup',18);
+theme.handlers.click({detail:1});
+checkTheme('dark');
+theme.handlers.keydown({key:'ArrowLeft',preventDefault(){}});
+checkTheme('light');
+theme.handlers.click({detail:0});
+checkTheme('dark');
+pointer('pointerdown',95);
+pointer('pointerup',23);
+theme.handlers.click({detail:1});
+checkTheme('light');
+events.storage({key:'spektr.theme',newValue:'dark'});
+checkTheme('dark');
+console.log('Проверены перетаскивание линзы, отмена, нажатие, клавиатура и сохранение темы.');
 assert.doesNotMatch(page, /GROQ_API_KEY|gsk_|X-Spektr-Key|type="password"/i);
 for (let i=0; i<2; i++) {
   get('question').value = 'Как называется наша сеть?';
@@ -169,6 +229,7 @@ for (const path of ['/events.json','/queue','/verify','/change']) {
 const dashboard = await (await admin('')).text();
 const login = await (await admin('',{})).text();
 for (const view of [page,login,dashboard]) {
+  assert.match(view, /role="switch" aria-label="Тёмная тема"/);
   assert.match(view, /class="spektr"/);
   assert.match(view, /id="rear-tower"/);
   assert.match(view, /clip-path="url\(#river-front\)"/);
@@ -188,7 +249,8 @@ const getPanel = id => {
 };
 const dashboardCode = new Script(dashboard.match(/<script>([\s\S]+)<\/script>/)[1]);
 await dashboardCode.runInNewContext({
-  document:{querySelectorAll:() => [],getElementById:getPanel,createElement:makeControl},
+  window:browserEvents,
+  document:{documentElement:{dataset:{}},querySelectorAll:() => [],getElementById:getPanel,createElement:makeControl},
   fetch:async () => Response.json(queue)
 });
 assert.equal(getPanel('queue').children.length,queue.tickets.length);
