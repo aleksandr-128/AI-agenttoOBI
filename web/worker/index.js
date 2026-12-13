@@ -241,6 +241,73 @@ const faq = [
   ]
 ];
 
+// Project the curtain wall mullions between corners, keeping the diagonal fold visible.
+function glazing(a,b,c,d,columns,rows) {
+  function line(from,to,n) {
+    return from.map((v,i)=>+(v+(to[i]-v)*n).toFixed(1)).join(' ');
+  }
+  function grid(start,end,opposite,last,count) {
+    return Array.from({length:count-1},(_,i)=>{
+      const t=(i+1)/count;
+      return 'M'+line(start,end,t)+'L'+line(opposite,last,t);
+    }).join('');
+  }
+  return '<path opacity=".68" d="'+grid(a,b,d,c,columns)+'"/><path opacity=".92" d="'+grid(a,d,b,c,rows)+'"/>';
+}
+
+const spektr = `<svg class="spektr" viewBox="0 0 760 460" fill="none" stroke="#bceaff" stroke-width="1.45" stroke-linejoin="round" role="img" aria-label="Стеклянный корпус «Спектр» у Яузы">
+<defs>
+ <linearGradient id="endwall" x2=".28" y2="1">
+  <stop stop-color="#418dff"/><stop offset=".46" stop-color="#215fd7"/><stop offset="1" stop-color="#072970"/>
+ </linearGradient>
+ <linearGradient id="skylight" x2="1" y2=".31">
+  <stop stop-color="#235cd7"/><stop offset=".36" stop-color="#6bc6ff"/><stop offset=".61" stop-color="#3387f2"/><stop offset="1" stop-color="#2855cb"/>
+ </linearGradient>
+ <linearGradient id="colonnade" x2=".15" y2="1">
+  <stop stop-color="#247dd9"/><stop offset=".6" stop-color="#093c9c"/><stop offset="1" stop-color="#08266d"/>
+ </linearGradient>
+ <pattern id="quay" width="21" height="31" patternUnits="userSpaceOnUse" y="397">
+  <path d="M1 0V31M4 3V27M19 3V27M4 6Q12 11 19 6M4 24Q12 18 19 24"/>
+ </pattern>
+</defs>
+<g stroke="#c6f2ff" opacity=".34">
+ <path stroke-dasharray="6 8" d="M0 49H760M0 231H760M0 350H760M81 0V445M193 0V460M244 75V440M626 73V427M710 118V435"/>
+ <path d="M34 71L717 237M37 20H218M49 11V29M208 11V29M32 173H107M65 161V185M563 95H699M626 85V105"/>
+ <circle cx="305" cy="248" r="217"/>
+</g>
+<g stroke="#bceaff" opacity=".52"><path d="M0 364V265H21V238H42V263H93M687 290H728V274H760M0 283H80M0 318H80M0 341H80M712 309H760M712 336H760"/></g>
+<!-- The narrow upstream end, folded curtain wall and recessed ground floor -->
+<path fill="url(#endwall)" d="M81 66L193 54 244 231V386L81 380Z"/>
+<path fill="url(#skylight)" d="M193 54L626 172 710 240 244 231Z"/>
+<path fill="url(#colonnade)" d="M244 231L626 172 710 240V351L244 386Z"/>
+<path fill="#1465c7" d="M626 172L710 240V351L626 356Z"/>
+<g stroke="none" fill="#dcfbff">
+ <path opacity=".23" d="M97 64L131 61 197 381 172 380ZM161 58L177 56 226 302ZM215 60L258 72 298 223 266 228ZM267 74L280 78 318 220 308 221ZM396 110L479 132 494 192 430 202Z"/>
+ <path opacity=".15" d="M244 231L342 216 301 382 267 384ZM463 197L476 195 449 371 437 372ZM563 182L621 173 599 359 536 364Z"/>
+ <path opacity=".18" d="M81 188L156 150 232 190 326 171 359 186 456 164 511 190 244 231 81 274Z"/>
+</g>
+${glazing([81,66],[193,54],[244,231],[81,240],7,5)}
+${glazing([81,240],[244,231],[244,386],[81,380],7,4)}
+${glazing([193,54],[626,172],[665,204],[244,231],26,5)}
+<path d="M244 231L626 172 665 204 653 214 244 259Z" fill="#1953af" stroke="none"/>
+${glazing([244,231],[626,172],[626,356],[244,386],24,5)}
+${glazing([626,172],[710,240],[710,351],[626,356],6,5)}
+<path d="M244 231L626 172 710 240M244 231V386M626 172V356M81 240L244 231" stroke-width="3" stroke="#e1fcff"/>
+<path d="M81 66V53L193 40 626 161 710 231V240L626 172 193 54Z" fill="#11388b"/>
+${glazing([81,53],[193,40],[193,54],[81,66],9,1)}
+${glazing([193,40],[626,161],[626,172],[193,54],30,1)}
+<path d="M104 50V41L190 31 615 150V157M190 31V40M132 38V47M161 34V44M281 56V65M372 82V90M463 107V115M554 133V141"/>
+<g fill="#093981" stroke="#bdeaff" stroke-width="2">
+ <path d="M257 385V338L612 304V358ZM290 335V383H296V335M357 328V377H363V328M424 322V373H430V322M491 316V367H497V316M558 310V362H564V310"/>
+ <path d="M375 377V341L442 335V371ZM391 340V375M407 338V375M424 336V372M368 334L438 328 451 334 374 342Z"/>
+</g>
+<path d="M0 387L81 380 244 386 710 351H760M0 392H760M244 386L151 404M396 374L352 403M541 364L574 403M710 351L760 375"/>
+<path class="outline" stroke="#e6fcff" stroke-width="3.6" pathLength="1" d="M81 380V53L193 40 626 161 710 231V351L244 386V231L193 54 81 66"/>
+<path fill="url(#quay)" d="M0 397H760V428H0Z"/>
+<path d="M0 397H760M0 402H760M0 425H760M0 430H760" stroke-width="2"/>
+<path opacity=".75" d="M38 443H227M244 443H310M163 452H397M511 443H661M597 452H739M401 439H467"/>
+</svg>`;
+
 const page = `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -297,7 +364,8 @@ article{display:grid;grid-template-columns:34% 1fr;padding:10px;background:linea
 .hero:before{content:'';position:absolute;inset:-15% -50% 30% 25%;border-radius:50%;box-shadow:0 0 2px white,0 18px 30px #66d9ff77,inset 0 -15px 40px #94dfff77;transform:rotate(31deg);z-index:-1}
 h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-.06em;line-height:1;margin:0}
 .hero p{margin:10px 0 36px}
-.hero>svg{position:absolute;width:136%;height:auto;bottom:0;left:-27%;z-index:-1;opacity:.86}
+.hero{display:flex;flex-direction:column;padding-bottom:0}
+.hero .spektr{width:calc(100% + 56px);margin:auto -28px 0;padding-top:12px;pointer-events:none}
 .outline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease-out forwards}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 nav .glass{background-color:#07398955;background-image:radial-gradient(100px 55px at var(--shine,16%) 0,#fff5,transparent);color:white;border-color:#fff7;box-shadow:inset 0 1px 2px #fff9,inset 0 -2px 4px #bbf4ff55,0 6px 15px #05296f22;padding:14px 8px}
@@ -328,18 +396,18 @@ dialog::backdrop{backdrop-filter:blur(6px)}
 @media(hover:hover){.glass:hover,.example:hover,#submit:hover{transform:scale(1.035)}nav .glass:hover{background-color:#06277988}}
 .glass:active,.example:active,#submit:active{transform:scale(.94)}
 @media(max-width:940px){
-.hero{padding:30px 16px}.chat{padding:18px 14px}.example{font-size:13px;padding:9px}.hero p{font-size:14px}nav{gap:7px}nav .glass{font-size:13px;gap:5px}
+.hero{padding:30px 16px 0}.hero .spektr{width:calc(100% + 32px);margin:auto -16px 0}.chat{padding:18px 14px}.example{font-size:13px;padding:9px}.hero p{font-size:14px}nav{gap:7px}nav .glass{font-size:13px;gap:5px}
 }
 @media(max-width:780px){
 main{width:96%;padding:14px 0}main>header{margin:0 5px 12px}.brand{font-size:13px;gap:6px}.brand small{font-size:11px}.mark{width:32px;height:34px;border-radius:11px;gap:2px}.staff{font-size:12px;padding:8px;gap:4px}
-article{display:block;padding:6px;border-radius:30px}.hero{padding:18px 14px 14px;border-radius:24px}.hero>svg{left:auto;right:-12%;top:0;width:67%;opacity:.62;mask-image:linear-gradient(90deg,transparent,black 50%)}.hero p{margin:5px 0 15px;font-size:13px}
+article{display:block;padding:6px;border-radius:30px}.hero{padding:18px 14px 14px;border-radius:24px}.hero .spektr{position:absolute;right:7px;top:3px;width:min(46%,166px);height:94px;margin:0;padding:0;z-index:-1}.hero p{margin:5px 0 15px;font-size:13px}
 nav{grid-template-columns:1fr 1fr auto auto;gap:5px}nav .glass,nav .glass:nth-child(-n+2){font-size:12px;grid-column:auto;padding:10px 5px;justify-content:center}nav .glass:nth-child(n+3){font-size:0;width:36px;gap:0}nav .glass:nth-child(n+3) .icon{width:17px;height:17px}
 .chat{padding:5px 7px 12px}#messages{height:clamp(235px,calc(100dvh - 452px),450px)}
 .orb{width:74px;gap:4px}.orb i{width:4px}#welcome h2{margin:10px 0 6px;font-size:28px}#welcome p,.msg{font-size:14px}.msg{padding:12px}
 .examples{gap:5px;margin:9px 0}.example{padding:10px 8px;font-size:12px;gap:4px}.privacy{font-size:11px;margin-top:10px}#submit{width:40px;height:40px}#question{padding:7px}
 }
 @media(max-width:420px){.example .icon,nav .glass:nth-child(-n+2) .icon{display:none}.example{padding:9px 6px;font-size:11px}}
-@media(max-width:365px){.staff .icon{display:none}.brand{font-size:11px}nav .glass:nth-child(-n+2){font-size:10px}}
+@media(max-width:365px){.hero .spektr{width:39%}.hero p{font-size:11px}.staff .icon{display:none}.brand{font-size:11px}nav .glass:nth-child(-n+2){font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
 
 </style></head>
@@ -362,25 +430,7 @@ nav{grid-template-columns:1fr 1fr auto auto;gap:5px}nav .glass,nav .glass:nth-ch
 <article>
 <div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
 <nav aria-label="Заявки и информация"><button class="glass" id="new-ticket" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 7v10M7 12h10M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Z"/></svg>Создать заявку</button><button class="glass" id="check-status" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6M10 6v5l3 1"/></svg>Статус заявки</button><button class="glass" id="report" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 20v-7M11 20V4m7 16V9"/></svg>Отчёт</button><button class="glass" id="rules" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/></svg>Правила</button></nav>
-<svg viewBox="0 0 570 220" preserveAspectRatio="xMidYMax slice" fill="none" stroke="#abd9ff" stroke-width="1.2" aria-hidden="true">
-<defs>
-<pattern id="window" width="23" height="31" patternUnits="userSpaceOnUse"><path d="M4 5H17V25H4ZM4 12H17M10 5V25M2 27H19"/></pattern>
-<g id="column"><path d="M0 0H19V5H0ZM2 6H17L19 88H0ZM5 8L4 86M9 8V86M13 8L14 86M-2 89H21V95H-2Z"/></g>
-<g id="wing"><path d="M0 220V96H175V220" fill="url(#window)"/><path d="M0 96H175M0 91H175M0 125H175M0 155H175M0 186H175M0 191H175M0 215H175"/></g>
-</defs>
-<g opacity=".43"><path d="M322 0V220M145 0V220M496 0V220M0 73H570M0 198H570" stroke-dasharray="3 6"/><circle cx="322" cy="123" r="112"/><path d="M72 48H555M122 44V52M522 44V52"/></g>
-<g class="facade" opacity=".8"><use href="#wing" x="-4"/><use href="#wing" x="473"/>
-<path d="M126 220V75H202V220M442 220V75H518V220" fill="#0755b9"/>
-<path d="M133 220V94H194V220M450 220V94H511V220" fill="url(#window)"/>
-<path d="M120 75H205M120 81H205M439 75H524M439 81H524M126 92H197M447 92H518M126 184H196M448 184H518"/>
-<path d="M177 220V74L322 17L467 74V220" fill="#094ca8"/>
-<path d="M192 70L322 20L452 70ZM209 64L322 23L435 64ZM167 75H477V81H167ZM176 86H468V95H176Z"/>
-<circle cx="322" cy="48" r="12"/><path d="M322 36V60M310 48H334M296 47H254M348 47H390"/>
-<path d="M186 96H458V190H186Z" fill="url(#window)" opacity=".55"/>
-<g fill="#0648a0" transform="translate(189 97)"><use href="#column"/><use href="#column" x="35"/><use href="#column" x="70"/><use href="#column" x="105"/><use href="#column" x="142"/><use href="#column" x="177"/><use href="#column" x="212"/><use href="#column" x="247"/></g>
-<path d="M178 192H466M175 198H469M170 204H474M164 210H480M159 216H485"/></g>
-<path class="outline" stroke="#e3f4ff" stroke-width="1.8" pathLength="1" d="M0 90H120V73H164L322 12L480 73H524V90H570"/>
-</svg></div>
+${spektr}</div>
 <section class="chat" aria-label="Чат поддержки">
 <div id="messages" role="log" aria-live="polite">
 <div id="welcome"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
