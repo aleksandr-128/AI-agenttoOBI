@@ -255,58 +255,101 @@ function glazing(a,b,c,d,columns,rows) {
   return '<path opacity=".68" d="'+grid(a,b,d,c,columns)+'"/><path opacity=".92" d="'+grid(a,d,b,c,rows)+'"/>';
 }
 
-const spektr = `<svg class="spektr" viewBox="0 0 760 460" fill="none" stroke="#bceaff" stroke-width="1.45" stroke-linejoin="round" role="img" aria-label="Стеклянный корпус «Спектр» у Яузы">
+// Floor edges in the street view, from the near corner to the foreshortened end.
+// The upper curtain wall leans back. Narrow metal vents alternate between floors.
+function riverWall() {
+  const edges = [
+    [218,16,1558,641],[216,96,1576,680],[213,172,1591,720],
+    [209,253,1607,761],[205,340,1621,801],[196,444,1634,842],
+    [180,559,1644,890],[173,601,1647,907],[148,810,1662,997],
+    [104,1057,1678,1128]
+  ];
+  function point([x,y,u,v],s) {
+    const t = 2*s/(1+s);
+    return Math.round(x+(u-x)*t)+' '+Math.round(y+(v-y)*t);
+  }
+  let seams='', vents='';
+  for (let i=1;i<edges.length;i++) {
+    const top=edges[i-1], base=edges[i];
+    seams += 'M'+base.join(' ');
+    const count=i===7 ? 27 : 36;
+    for (let j=1;j<count;j++) {
+      const t=(j+(i%2 && i<7 ? .48 : 0))/count;
+      const seam='M'+point(top,t)+'L'+point(base,t);
+      seams+=seam;
+      if (j%3===1 && i!==7 && i!==9) {
+        vents+=seam+'L'+point(base,t+.006)+'L'+point(top,t+.006)+'Z';
+      }
+    }
+  }
+  return '<path fill="#d5faff" opacity=".62" stroke="none" d="'+vents+'"/>'+
+    '<path stroke="#093d87" stroke-width="3" opacity=".88" d="'+seams+'"/>';
+}
+
+const spektr = `<svg class="spektr" viewBox="-90 -50 1990 1204" fill="none" stroke="#bceaff" stroke-width="3.3" stroke-linejoin="round" role="img" aria-label="Общежитие № 14 «Спектр» со стороны Госпитальной набережной, 4А, стр. 1">
 <defs>
- <linearGradient id="endwall" x2=".28" y2="1">
-  <stop stop-color="#418dff"/><stop offset=".46" stop-color="#215fd7"/><stop offset="1" stop-color="#072970"/>
+ <linearGradient id="glass-front" x1=".2" y1="0" x2=".04" y2="1">
+  <stop stop-color="#1552ae"/><stop offset=".27" stop-color="#4f99ee"/><stop offset=".5" stop-color="#a7e5ff"/><stop offset=".68" stop-color="#387cca"/><stop offset=".84" stop-color="#124592"/><stop offset="1" stop-color="#06205a"/>
  </linearGradient>
- <linearGradient id="skylight" x2="1" y2=".31">
-  <stop stop-color="#235cd7"/><stop offset=".36" stop-color="#6bc6ff"/><stop offset=".61" stop-color="#3387f2"/><stop offset="1" stop-color="#2855cb"/>
+ <linearGradient id="tower-face" x1="0" y1=".9" x2=".85" y2="0">
+  <stop stop-color="#092b70"/><stop offset=".58" stop-color="#4795e3"/><stop offset="1" stop-color="#9adfff"/>
  </linearGradient>
- <linearGradient id="colonnade" x2=".15" y2="1">
-  <stop stop-color="#247dd9"/><stop offset=".6" stop-color="#093c9c"/><stop offset="1" stop-color="#08266d"/>
+ <linearGradient id="silver" x2="1" y2=".38">
+  <stop stop-color="#72b4ff"/><stop offset=".48" stop-color="#e0fbff"/><stop offset="1" stop-color="#579ae2"/>
  </linearGradient>
- <pattern id="quay" width="21" height="31" patternUnits="userSpaceOnUse" y="397">
-  <path d="M1 0V31M4 3V27M19 3V27M4 6Q12 11 19 6M4 24Q12 18 19 24"/>
- </pattern>
+ <clipPath id="river-front"><path d="M218 16L1558 641 1634 842 1678 1128 104 1057 196 444 205 340Z"/></clipPath>
 </defs>
-<g stroke="#c6f2ff" opacity=".34">
- <path stroke-dasharray="6 8" d="M0 49H760M0 231H760M0 350H760M81 0V445M193 0V460M244 75V440M626 73V427M710 118V435"/>
- <path d="M34 71L717 237M37 20H218M49 11V29M208 11V29M32 173H107M65 161V185M563 95H699M626 85V105"/>
- <circle cx="305" cy="248" r="217"/>
+<g opacity=".31" stroke-dasharray="14 14" stroke-width="2">
+ <path d="M-90 58H1900M-90 389H1900M-90 1057H1900M219 -50V1154M876 -50V1154M1558 180V1154"/>
+ <circle cx="887" cy="595" r="528"/>
 </g>
-<g stroke="#bceaff" opacity=".52"><path d="M0 364V265H21V238H42V263H93M687 290H728V274H760M0 283H80M0 318H80M0 341H80M712 309H760M712 336H760"/></g>
-<!-- The narrow upstream end, folded curtain wall and recessed ground floor -->
-<path fill="url(#endwall)" d="M81 66L193 54 244 231V386L81 380Z"/>
-<path fill="url(#skylight)" d="M193 54L626 172 710 240 244 231Z"/>
-<path fill="url(#colonnade)" d="M244 231L626 172 710 240V351L244 386Z"/>
-<path fill="#1465c7" d="M626 172L710 240V351L626 356Z"/>
-<g stroke="none" fill="#dcfbff">
- <path opacity=".23" d="M97 64L131 61 197 381 172 380ZM161 58L177 56 226 302ZM215 60L258 72 298 223 266 228ZM267 74L280 78 318 220 308 221ZM396 110L479 132 494 192 430 202Z"/>
- <path opacity=".15" d="M244 231L342 216 301 382 267 384ZM463 197L476 195 449 371 437 372ZM563 182L621 173 599 359 536 364Z"/>
- <path opacity=".18" d="M81 188L156 150 232 190 326 171 359 186 456 164 511 190 244 231 81 274Z"/>
+<!-- The separate tower is occluded by the river building. -->
+<g id="rear-tower">
+ <path fill="url(#tower-face)" d="M875 58L1056 109 1080 432 884 344Z"/>
+ <path fill="url(#silver)" d="M1056 109L1201 263 1260 514 1080 432Z"/>
+ <path fill="#d7faff" stroke="none" opacity=".52" d="M888 132L948 95 942 192 895 229ZM965 229L1011 185 1046 199 1059 271 1008 248 976 282Z"/>
+ <path fill="#082960" d="M879 215L922 345 884 344Z"/>
+ <g stroke="#194e98" stroke-width="2.6">
+ ${glazing([875,58],[1056,109],[1080,432],[884,344],11,10)}
+ ${glazing([1056,109],[1201,263],[1260,514],[1080,432],8,10)}
+ </g>
+ <path stroke="#ebfdff" stroke-width="5" d="M875 58L1056 109 1201 263M1056 109L1080 432"/>
 </g>
-${glazing([81,66],[193,54],[244,231],[81,240],7,5)}
-${glazing([81,240],[244,231],[244,386],[81,380],7,4)}
-${glazing([193,54],[626,172],[665,204],[244,231],26,5)}
-<path d="M244 231L626 172 665 204 653 214 244 259Z" fill="#1953af" stroke="none"/>
-${glazing([244,231],[626,172],[626,356],[244,386],24,5)}
-${glazing([626,172],[710,240],[710,351],[626,356],6,5)}
-<path d="M244 231L626 172 710 240M244 231V386M626 172V356M81 240L244 231" stroke-width="3" stroke="#e1fcff"/>
-<path d="M81 66V53L193 40 626 161 710 231V240L626 172 193 54Z" fill="#11388b"/>
-${glazing([81,53],[193,40],[193,54],[81,66],9,1)}
-${glazing([193,40],[626,161],[626,172],[193,54],30,1)}
-<path d="M104 50V41L190 31 615 150V157M190 31V40M132 38V47M161 34V44M281 56V65M372 82V90M463 107V115M554 133V141"/>
-<g fill="#093981" stroke="#bdeaff" stroke-width="2">
- <path d="M257 385V338L612 304V358ZM290 335V383H296V335M357 328V377H363V328M424 322V373H430V322M491 316V367H497V316M558 310V362H564V310"/>
- <path d="M375 377V341L442 335V371ZM391 340V375M407 338V375M424 336V372M368 334L438 328 451 334 374 342Z"/>
+<path fill="url(#tower-face)" d="M119 143L218 -9 205 340 196 444 104 1057 -8 1075 39 583Z"/>
+<g stroke="#143f84">
+ ${glazing([119,143],[218,-9],[196,444],[39,583],4,5)}
+ ${glazing([39,583],[196,444],[104,1057],[-8,1075],4,4)}
 </g>
-<path d="M0 387L81 380 244 386 710 351H760M0 392H760M244 386L151 404M396 374L352 403M541 364L574 403M710 351L760 375"/>
-<path class="outline" stroke="#e6fcff" stroke-width="3.6" pathLength="1" d="M81 380V53L193 40 626 161 710 231V351L244 386V231L193 54 81 66"/>
-<path fill="url(#quay)" d="M0 397H760V428H0Z"/>
-<path d="M0 397H760M0 402H760M0 425H760M0 430H760" stroke-width="2"/>
-<path opacity=".75" d="M38 443H227M244 443H310M163 452H397M511 443H661M597 452H739M401 439H467"/>
+<path fill="url(#silver)" d="M1558 641L1720 841 1763 1131 1678 1128 1634 842Z"/>
+<g stroke="#3179ba">
+ ${glazing([1558,641],[1720,841],[1763,1131],[1678,1128],5,8)}
+</g>
+<g clip-path="url(#river-front)">
+ <path fill="url(#glass-front)" stroke="none" d="M95 0H1690V1135H95Z"/>
+ <g fill="#eaffff" stroke="none">
+  <path opacity=".36" d="M292 28L427 89 741 831 622 802ZM480 149L521 178 692 602ZM881 264L1003 317 1157 814 1096 810ZM1192 431L1365 514 1537 941 1399 941Z"/>
+  <path opacity=".67" d="M213 498Q245 448 305 481Q342 416 397 449Q465 358 546 431Q628 414 686 462Q749 420 809 527L926 557Q1081 600 1120 653L1025 646Q963 582 874 601Q765 509 695 554Q610 475 553 516Q513 469 466 490Q418 439 374 505Q321 470 298 514Z"/>
+  <path opacity=".48" d="M407 119Q484 75 539 182Q589 172 630 248Q690 235 786 338Q730 303 641 289Q573 215 524 234Q476 145 407 119ZM1148 586Q1213 541 1261 604Q1374 552 1474 676L1556 689 1614 768Q1510 735 1449 696Q1397 638 1303 655Z"/>
+ </g>
+ <path fill="#113b81" opacity=".79" stroke="none" d="M78 799H207L247 768 276 805 352 817 392 780 489 840 539 842 564 765 608 850 711 865 711 852 772 871 772 901 817 888 817 814 942 836 942 904 1051 910 1051 818 1092 822 1092 798 1186 810 1186 833 1455 893 1455 913 1688 960V1140H78Z"/>
+ <path fill="#07245c" opacity=".79" d="M148 810L1662 997 1678 1128 104 1057Z"/>
+ ${riverWall()}
+ <path d="M204 385L1560 632" stroke="#23579e" stroke-width="5"/>
+ <path d="M204 380L1560 627" stroke="#e0fcff" stroke-width="4"/>
+ <g stroke="#86cafa" stroke-width="2.8" opacity=".54">
+  <path d="M167 883L1620 1031M369 902L350 1069M566 924L553 1077M717 943L708 1084M875 954L873 1092M1013 970L1019 1100M1205 989L1216 1109M1414 1013L1429 1118M1564 1027L1579 1122"/>
+  <path d="M1155 1109L1147 982 1329 1000 1342 1118M1197 988L1207 1112M1263 993L1274 1115M1152 1012L1331 1029"/>
+ </g>
+ <path fill="#c4efff" stroke="none" d="M927 946L961 950 969 1099 936 1097ZM1114 964L1145 968 1157 1109 1126 1108ZM1330 986L1354 990 1367 1121 1343 1118Z"/>
+ <path fill="#125198" d="M215 926L290 932 287 953 212 946Z"/><path d="M221 936L260 939M279 946L280 936 271 943 284 944"/>
+</g>
+<path d="M119 143L218 -9 1558 619 1720 841 1558 641 218 16 114 163Z" fill="#092b6b"/>
+${glazing([218,-9],[1558,619],[1558,641],[218,16],44,1)}
+<path d="M-8 1075L104 1057 1678 1128 1763 1131M104 1057L196 444 205 340 218 16M1558 641L1634 842 1678 1128" stroke-width="5"/>
+<path class="outline" stroke="#edffff" stroke-width="6" pathLength="1" d="M-8 1075L39 583 119 143 218 -9 1558 619 1720 841 1763 1131"/>
+<path d="M-80 1091L101 1074 1740 1145H1900M49 1110L738 1147M363 1101L841 1126" opacity=".74" stroke-width="4"/>
 </svg>`;
+
 
 const sky = `<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
