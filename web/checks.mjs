@@ -38,6 +38,17 @@ try {
     assert.equal(menu.source, 'faq');
   }
   assert.equal(calls, 0);
+  for (const text of ['оо', 'oo', 'оОо!!!', 'о о', '000', '???', '👍', 'а', 'ммм', 'да', 'нет']) {
+    const result = await ask(text, 'gsk_test');
+    assert.equal(result.action, 'уточнение', text);
+    assert.match(result.answer, /Уточните/);
+    assert.doesNotMatch(result.answer, /Spektr-Demo/);
+    assert.equal(result.source, undefined);
+  }
+  assert.match((await ask('Привет!', 'gsk_test')).answer, /Здравствуйте/);
+  assert.match((await ask('Спасибо!', 'gsk_test')).answer, /Пожалуйста/);
+  assert.equal(calls, 0);
+  console.log('Короткие реплики, приветствия и благодарности обработаны без Groq.');
   const question = 'Мобильник видит точку доступа, а лэптоп её не находит';
   globalThis.fetch = async (target, options) => {
     assert.equal(target, 'https://api.groq.com/openai/v1/chat/completions');
