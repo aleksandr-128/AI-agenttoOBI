@@ -396,7 +396,230 @@ body{margin:0;color:#102852;background:radial-gradient(ellipse at 86% 20%,#f3edf
 .sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 `;
 
+// The same landscape is drawn at normal scale and enlarged inside the sliding lens.
+const landscape = `<span class="scenery" aria-hidden="true">
+<svg viewBox="0 0 124 48" preserveAspectRatio="none">
+ <path fill="#fff" opacity=".8" d="M-5 23Q0 19 6 22Q11 18 15 24Q22 25 22 28H-5ZM34 14Q37 10 41 12Q46 6 51 12Q56 11 58 15H34Z"/>
+ <path fill="#fff" d="M76 8l1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM112 22l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/>
+ <g fill="#eaf9ff"><circle cx="87" cy="7" r=".9"/><circle cx="68" cy="18" r="1"/><circle cx="111" cy="11" r="1"/><circle cx="82" cy="22" r=".8"/></g>
+ <path fill="#b5ecff" opacity=".8" d="M0 39L28 30 33 32 48 22 61 29 69 26 78 33 96 24 124 40V48H0Z"/>
+ <path fill="#708be7" d="M-2 37L24 30 34 35 51 24 55 27 61 21 81 33 87 30 103 41V49H0Z"/>
+ <path fill="#e0f9ff" d="M46 28L51 24 55 27 61 21 71 27 63 25 61 24 57 29 51 26Z"/>
+ <path fill="#325bd3" d="M-2 29Q19 37 31 35T56 37L73 33 79 30 89 34 105 27 124 31V50H0Z"/>
+ <path fill="#122d86" opacity=".92" d="M0 42L17 39 36 42 57 40 77 35 89 37 102 32 115 30 124 27V49H0Z"/>
+ <path fill="#beeaff" d="M46 40L73 37 61 40 67 41 42 46 54 41Z"/>
+</svg>
+<svg class="sun" viewBox="0 0 24 24" fill="#ffbf27" stroke="#fff9d1" stroke-width="1.8" stroke-linecap="round">
+ <circle cx="12" cy="12" r="5.6"/><path d="M12 1V3M12 21V23M1 12H3M21 12H23M4 4L5.5 5.5M18.5 18.5L20 20M4 20L5.5 18.5M18.5 5.5L20 4"/>
+</svg>
+<svg class="moon" viewBox="0 0 24 24" fill="#fffbe7"><path d="M20.9 14.7A9.6 9.6 0 0 1 9.3 3.1a9.3 9.3 0 1 0 11.6 11.6"/></svg>
+</span>`;
+
+const themeButton = `<button id="theme" type="button" role="switch" aria-label="Тёмная тема" aria-checked="false"
+ title="Тёмная тема · Перетащите линзу или нажмите">
+ <span class="horizon">${landscape}</span>
+ <span class="lens" aria-hidden="true">${landscape}</span>
+</button>`;
+
+// Apply the saved palette before first paint. The switch also works without storage.
+const paletteInit = `<script data-palette>
+try {
+  if (localStorage.getItem('spektr.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+} catch {}
+</script>`;
+
+const themeBehavior = `
+(() => {
+  const root = document.documentElement;
+  const control = document.getElementById('theme');
+  let dark = root.dataset.theme === 'dark';
+  let drag = null, suppressClick = false;
+  function show(night) {
+    root.dataset.theme = night ? 'dark' : 'light';
+    control.setAttribute('aria-checked', String(night));
+  }
+  function commit(night) {
+    dark = night;
+    show(dark);
+    try { localStorage.setItem('spektr.theme',root.dataset.theme); } catch {}
+  }
+  function finish() {
+    drag = null;
+    control.removeAttribute('data-held');
+    control.style.removeProperty('--phase');
+    control.style.removeProperty('--stretch');
+    show(dark);
+  }
+  show(dark);
+  control.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary || drag) return;
+    suppressClick = false;
+    const rect = control.getBoundingClientRect();
+    const travel = rect.width - rect.height;
+    const x = e.clientX - rect.left - rect.height / 2;
+    const offset = x - Number(dark) * travel;
+    drag = {id:e.pointerId, start:e.clientX, left:rect.left+rect.height/2,
+      grab:Math.abs(offset) <= rect.height/2 ? offset : 0, travel, moved:false, last:e.clientX};
+    control.setPointerCapture(e.pointerId);
+    control.setAttribute('data-held','');
+  });
+  function move(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.start) < 4) return;
+    drag.moved = true;
+    const p = Math.min(1, Math.max(0, (e.clientX - drag.left - drag.grab)/drag.travel));
+    control.style.setProperty('--phase',String(p));
+    control.style.setProperty('--stretch', String(1.09 + Math.min(.25, Math.abs(e.clientX - drag.last)*.012)));
+    drag.last = e.clientX;
+    drag.night = p >= .5;
+    show(drag.night);
+  }
+  control.addEventListener('pointermove',move);
+  control.addEventListener('pointerup', e => {
+    if (drag?.id !== e.pointerId) return;
+    move(e);
+    if (drag.moved) {
+      suppressClick = true;
+      commit(drag.night);
+    }
+    finish();
+  });
+  for (const type of ['pointercancel','lostpointercapture']) {
+    control.addEventListener(type, e => {
+      if (drag?.id === e.pointerId) { suppressClick = true; finish(); }
+    });
+  }
+  control.addEventListener('click', e => {
+    if (!drag && (!suppressClick || !e.detail)) commit(!dark);
+    suppressClick = false;
+  });
+  control.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drag) { suppressClick = true; finish(); return; }
+    if (!drag && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      commit(e.key === 'ArrowRight' || e.key === 'End');
+    }
+  });
+  window.addEventListener('storage',e => {
+    if (e.key === 'spektr.theme' && !drag) { dark = e.newValue === 'dark'; show(dark); }
+  });
+  window.addEventListener('pageshow',() => {
+    try { dark = localStorage.getItem('spektr.theme') === 'dark'; show(dark); } catch {}
+  });
+})();`;
+
+const appearanceCSS = `
+@property --phase{syntax:"<number>";inherits:true;initial-value:0}
+.appearance{display:flex;align-items:center;gap:14px}
+#theme{
+ --track:124px;--cap:48px;--phase:0;--x:calc((var(--track) - var(--cap))*var(--phase));
+ display:block;position:relative;flex:none;width:var(--track);height:var(--cap);padding:0;
+ background:transparent;border:0;border-radius:99px;box-shadow:0 6px 15px #132f8024;
+ cursor:grab;user-select:none;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;
+ transition:--phase .48s cubic-bezier(.27,1.42,.51,1);transform:none;
+}
+#theme:focus-visible{outline:3px solid #1977f5;outline-offset:4px}
+#theme:before{display:none}
+#theme *{pointer-events:none}
+#theme[aria-checked=true]{--phase:1}
+#theme .horizon,#theme .lens{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#theme .horizon{inset:2px 0}
+#theme .scenery{
+ position:absolute;display:block;width:var(--track);height:var(--cap);top:50%;left:0;margin-top:calc(var(--cap)*-.5);
+ background:radial-gradient(circle at 20% 45%,#fff5b4,transparent 23%),linear-gradient(112deg,#22b7ff,#79d5fc 28%,#d1bffa 46%,#4562c6 68%,#0b185e);
+}
+.scenery::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,#ec9272,#7e5cd5 36%,#23318e 63%,#080f3c);opacity:calc(var(--phase)*.72)}
+.scenery svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.scenery .sun,.scenery .moon{position:absolute;width:calc(var(--cap)*.43);top:23%;filter:drop-shadow(0 1px 3px #264d9b40)}
+.scenery .sun{left:calc(var(--cap)*.285);filter:drop-shadow(0 1px 3px #ee9414)}
+.scenery .moon{right:calc(var(--cap)*.285)}
+.horizon::after,.lens::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.horizon::after{box-shadow:inset 0 2px 5px #0f226b73,inset 0 -2px 3px #9bbdff8a;border:1px solid #ffffff96}
+#theme .lens{
+ width:var(--cap);transform:translateX(var(--x));box-shadow:0 3px 8px #081e6480,0 1px 1px #0c286340;
+ transition:scale .32s cubic-bezier(.2,1.7,.3,1);scale:1;transform-origin:calc(50% + var(--x)) 50%;
+}
+/* Centre the magnified copy on the moving cap so features stay aligned as it slides. */
+#theme .lens .scenery{
+ left:calc(-1*var(--x));transform-origin:calc(var(--x) + var(--cap)/2) 50%;transform:scale(1.27);transition:transform .28s;
+}
+.lens::after{
+ border:1.6px solid #ffffffed;
+ background:radial-gradient(ellipse at 30% 10%,#fffe,transparent 23%),linear-gradient(144deg,#ffffff61,transparent 50%,#c9ffff30 68%,#fff9);
+ box-shadow:inset 2px 2px 3px #fff,inset -2px -3px 4px #d5eeffbf,inset 0 0 0 3px #fff3,inset 0 -5px 8px #0864cc63;
+}
+#theme[data-held]{cursor:grabbing;transition:none}
+#theme[data-held] .lens{scale:var(--stretch,1.1) 1.12;transition:scale .08s}
+#theme[data-held] .lens .scenery{transform:scale(1.52)}
+@media(hover:hover){#theme:not([data-held]):hover .lens{scale:1.06}}
+@media(max-width:780px){
+ #theme{--track:98px;--cap:40px}.appearance{gap:9px}
+}
+@media(max-width:485px){
+ .admin header .appearance{flex-direction:column;align-items:flex-start}
+ .admin header .spektr{width:49%}
+ .appearance .staff{width:40px;height:40px;font-size:0;padding:0;gap:0}
+ .appearance .staff .icon{display:block;width:20px;height:20px}
+}
+@media(max-width:380px){
+ #theme{--track:84px;--cap:38px}.appearance{gap:6px}.brand{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ #theme,#theme .lens,#theme .lens .scenery{transition:none!important}
+ #theme .lens{scale:1!important}
+ #theme[data-held] .lens .scenery{transform:scale(1.27)}
+}
+/* A dusk sky behind translucent panels, with a separate palette for text and fields. */
+:root[data-theme=dark]{color-scheme:dark;--navy:#eff6ff;--muted:#ccdeff;--line:#b3d5ff33;--blue:#8bc9ff}
+[data-theme=dark] body{color:#f2f7ff;background:radial-gradient(ellipse at 75% 16%,#26185f,transparent 58%),linear-gradient(125deg,#092356,#040e2c 46%,#101549)}
+[data-theme=dark] .sky{filter:brightness(.52) saturate(170%) hue-rotate(11deg);opacity:.74}
+[data-theme=dark] body::before{
+ content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle,#fff 0 .75px,transparent 1.5px) 25px 56px/199px 169px,
+ radial-gradient(circle,#d1edff 0 .55px,transparent 1px) 13px 10px/107px 133px,
+ radial-gradient(circle,#9bb4ff 0 1px,transparent 1.4px) 32px 18px/341px 251px;
+ opacity:.54;mask-image:linear-gradient(black,transparent 78%);
+}
+[data-theme=dark] .pane{
+ background:linear-gradient(135deg,#1c3768b8,#061432a6 60%,#1f236f6e);border-color:#dbefff70;
+ box-shadow:inset 1px 2px 3px #defaff45,inset 0 -3px 6px #9fbaff4d,0 26px 52px #03092166;
+}
+[data-theme=dark] .pane::after{opacity:.52}
+[data-theme=dark] .pane::before{opacity:.62}
+[data-theme=dark] .hero,[data-theme=dark] .admin header.pane{
+ background:radial-gradient(ellipse at 105% 45%,#246ccc,transparent 59%),radial-gradient(ellipse at 0% 90%,#492b99,transparent 58%),linear-gradient(135deg,#080f34,#082665 68%,#050d23);
+ box-shadow:inset 0 1px 3px #a9d8ffa3,0 10px 24px #0204153b;
+}
+[data-theme=dark] .hero::after,[data-theme=dark] .hero::before{opacity:.66}
+[data-theme=dark] .spektr{filter:brightness(.89) saturate(1.25) drop-shadow(0 -2px 8px #54dfff3d)}
+[data-theme=dark] .orb{box-shadow:inset 0 0 7px white,inset 0 -7px 10px #fff8,0 6px 38px #248dff94,0 6px 110px #7267ff73}
+[data-theme=dark] .orb:after{border-color:#b8defdbb;box-shadow:inset 3px 4px 5px #fff7,inset -3px -4px 5px #71aaff70,0 6px 24px #5084ff80}
+[data-theme=dark] :is(#welcome p,.brand small,.privacy,.admin small,#pending){color:#c7dcff}
+[data-theme=dark] :is(.staff,.example,.choices button,.msg.assistant,.admin .tools a,.admin #summary b){
+ background:linear-gradient(142deg,#5177ad66,#192e62b0);border-color:#acd8ff6e;color:#f1f8ff;
+ box-shadow:inset 0 1px 3px #c0e0ff36,0 5px 15px #0002;
+}
+[data-theme=dark] :is(.glass,.example,#chat,#submit,.admin button,.admin a)::before{opacity:.55}
+[data-theme=dark] nav .glass{background-color:#09236677;border-color:#94d0ff77;box-shadow:inset 0 1px 3px #aae7ff8c,0 5px 13px #0711354d}
+[data-theme=dark] #chat{background:#050e2f9e;box-shadow:inset 0 2px 4px #01051966,0 8px 18px #01103038;border-color:#adcfff73}
+[data-theme=dark] #chat:focus-within{box-shadow:0 0 0 3px #7cbefe87}
+[data-theme=dark] ::placeholder{color:#b4c8ed;opacity:1}
+[data-theme=dark] dialog,[data-theme=dark] #faq{color:#f3f8ff;background:linear-gradient(130deg,#172e56f5,#0b183cee);border-color:#caebff80;box-shadow:inset 0 2px 3px #defaff70,0 24px 70px #0007}
+[data-theme=dark] dialog :is(input,select,button),[data-theme=dark] #faq-list button{color:#eaf4ff;background:#172e58;border-color:#9fcbff61}
+[data-theme=dark] dialog form button:last-child{background:#1c5fdb}
+[data-theme=dark] #faq-list button:hover,[data-theme=dark] dialog button:hover{background:#244882}
+[data-theme=dark] .admin section>a{color:#b8e4ff}
+[data-theme=dark] #notice{color:#ffc1ab}
+[data-theme=dark] .admin .row{border-color:#cfe6ff45}
+[data-theme=dark] #theme:focus-visible{outline-color:#a6e3ff}
+@media(prefers-reduced-motion:no-preference){
+ .sky{transition:filter .55s,opacity .55s}
+ .spektr,.orb,.pane{transition:filter .45s,box-shadow .45s}
+}
+`;
+
 const shine = `
+${themeBehavior}
 for (const el of document.querySelectorAll('.pane,.glass,.example,#submit,#chat,.admin button,.admin a')) {
   el.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -446,7 +669,7 @@ dialog form button{padding:11px 15px;border-radius:10px}
 dialog form button:last-child{background:var(--blue);color:white}
 ${glassBase}
 main{width:min(1100px,93%);margin:auto;padding:clamp(16px,5vh,64px) 0}
-main>header{margin:0 10px clamp(16px,3vh,36px)}
+main>header{margin:0 10px clamp(16px,3vh,36px);gap:8px}
 .brand small,.privacy{color:#40577b;font-size:13px;font-weight:450}
 .brand small{display:block}
 .mark,.orb,.glass,.example,#submit{display:inline-flex;align-items:center;justify-content:center;gap:9px}
@@ -509,12 +732,13 @@ nav{grid-template-columns:1fr 1fr auto auto;gap:5px}nav .glass,nav .glass:nth-ch
 @media(max-width:365px){.hero .spektr{width:39%}.hero p{font-size:11px}.staff .icon{display:none}.brand{font-size:11px}nav .glass:nth-child(-n+2){font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
 
-</style></head>
+${appearanceCSS}
+</style>${paletteInit}</head>
 <body>
 ${sky}<main>
 <header>
 <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
-<a class="staff glass" href="/admin" target="_top"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 13v-2a7 7 0 0 1 14 0v5q0 5-7 5M5 11H3v6h4v-6ZM19 11h2v6h-4v-6Z"/></svg>Дежурному</a></header>
+<div class="appearance">${themeButton}<a aria-label="Дежурному" class="staff glass" href="/admin" target="_top"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 13v-2a7 7 0 0 1 14 0v5q0 5-7 5M5 11H3v6h4v-6ZM19 11h2v6h-4v-6Z"/></svg>Дежурному</a></div></header>
 <article class="pane">
 <div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
 <nav aria-label="Заявки и информация"><button class="glass" id="new-ticket" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 7v10M7 12h10M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Z"/></svg>Создать заявку</button><button class="glass" id="check-status" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6M10 6v5l3 1"/></svg>Статус заявки</button><button class="glass" id="report" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 20v-7M11 20V4m7 16V9"/></svg>Отчёт</button><button class="glass" id="rules" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/></svg>Правила</button></nav>
@@ -954,13 +1178,15 @@ function adminPage(content, status=200) {
   @media(max-width:680px){
     #report{grid-template-columns:1fr;gap:12px;margin-top:12px}
     header,section{border-radius:24px}header{margin-bottom:12px}header .spektr{right:1%;width:43%;height:auto}
+    .admin header .appearance{flex-wrap:wrap;width:max-content;max-width:100%}
     header small{font-size:12px}button,.login,header a,#report a{font-size:14px;padding:10px 13px}
     nav{gap:6px}#summary{font-size:15px}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  </style></head><body class="admin">${sky}<main>
+  ${appearanceCSS}
+</style>${paletteInit}</head><body class="admin">${sky}<main>
   <header class="pane"><small>Кабинет дежурного</small><h1>Спектр</h1>
-  <a href="/">← В чат</a>${spektr}</header>${content}</main>${content === dashboard ? '' : '<script>' + shine + '</script>'}</body></html>`,status);
+  <div class="appearance"><a href="/">← В чат</a>${themeButton}</div>${spektr}</header>${content}</main>${content === dashboard ? '' : '<script>' + shine + '</script>'}</body></html>`,status);
 }
 
 const dashboard = `
