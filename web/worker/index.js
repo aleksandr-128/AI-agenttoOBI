@@ -310,6 +310,10 @@ ${glazing([193,40],[626,161],[626,172],[193,54],30,1)}
 
 const sky = `<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
+<filter id="edge-lens" color-interpolation-filters="sRGB">
+ <feTurbulence baseFrequency=".009 .014" numOctaves="1" seed="12" result="bends"/>
+ <feDisplacementMap in="SourceGraphic" in2="bends" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
 <linearGradient id="wave" x1="0" y1="0" x2=".3" y2="1">
 <stop stop-color="#fff"/><stop offset=".04" stop-color="#99faff"/><stop offset=".23" stop-color="#69bdff"/><stop offset=".55" stop-color="#3857ff"/><stop offset=".85" stop-color="#9d9bff"/><stop offset="1" stop-color="#f6dbff"/></linearGradient>
 <linearGradient id="film" x2=".12" y2="1">
@@ -319,13 +323,46 @@ const sky = `<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYM
 <path fill="url(#film)" d="M-50 470C520 1120 890 600 1510 480V890C960 500 730 1250-50 860Z"/>
 <path fill="url(#film)" d="M-50 610Q450 1140 1510 690V1000H-50Z"/>
 <path fill="url(#wave)" opacity=".55" d="M-70 30Q380 380 950 -50Q290 500 -70 170Z"/>
+<path fill="url(#film)" opacity=".74" d="M1490 22C1000 62 1240 698 388 771C949 851 1120 355 1490 248Z"/>
+<path fill="none" stroke="#fff9" stroke-width="2" d="M1490 22C1000 62 1240 698 388 771"/>
 </svg>`;
 const glassBase = `
+/* Only the bevel bends the backdrop. Type and icons stay on a separate plane. */
+.pane::before,.glass::before,.example::before,#chat::before,.admin :is(button,.login,header a,.tools a)::before,#submit::before{
+ content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;
+ background:radial-gradient(ellipse 96px 34px at var(--shine,24%) 0,#ffffff6b,transparent),
+ linear-gradient(168deg,#ffffff30,transparent 36%,transparent 72%,#ccf6ff47);
+ box-shadow:inset 1px 2px 2px #ffffffbf,inset -1px -2px 3px #defaff91,inset 0 -7px 10px #4572d218;
+}
+.pane::before{background:radial-gradient(ellipse 320px 115px at var(--shine,23%) 0,#ffffff36,transparent);box-shadow:inset 2px 2px 2px #fff9,inset -2px -2px 3px #e4ffffaa}
+@supports (mask-composite:exclude){
+ .pane::after{
+  content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;padding:7px;
+  mask:linear-gradient(black,black) content-box,linear-gradient(black,black);mask-composite:exclude;
+  background:linear-gradient(147deg,#ffffff91,transparent 17%,#dbfdff73 43%,transparent 59%,#defcff6e 93%,#fff);
+  -webkit-backdrop-filter:saturate(170%);backdrop-filter:url(#edge-lens) saturate(170%);
+ }
+}
+.glass,.example,#chat,#submit,.admin :is(button,.login,header a,.tools a){--shine:22%;position:relative;isolation:isolate}
+.admin :is(button,.login,header a,.tools a){box-shadow:0 6px 15px #153d9e26,inset 0 1px 4px #fff8;backdrop-filter:blur(12px)}
+.glass::before,.example::before,#chat::before,.admin :is(button,.login,header a,.tools a)::before,#submit::before{z-index:-1}
+@media(prefers-reduced-motion:reduce){.glass:hover,.example:hover,#submit:hover,.admin button:hover,.admin a:hover{transform:none}}
+
 .pane{position:relative;border:1px solid #fffc;box-shadow:inset 0 2px 3px #fff9,inset 0 -3px 6px #bdefff77,0 16px 38px #123b9728}
 section.pane{background:linear-gradient(135deg,#ffffffda,#f0f8ff9c);-webkit-backdrop-filter:blur(19px) saturate(155%);backdrop-filter:blur(19px) saturate(155%)}
 body{margin:0;color:#102852;background:radial-gradient(ellipse at 86% 20%,#f3edff,transparent 55%),linear-gradient(130deg,#a1deff,#d6e8ff 48%,#899dff);font:16px/1.48 system-ui,sans-serif;min-height:100dvh}
 .sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 `;
+
+const shine = `
+for (const el of document.querySelectorAll('.pane,.glass,.example,#submit,#chat,.admin button,.admin a')) {
+  el.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--shine', (e.clientX - rect.left) + 'px');
+  });
+  el.addEventListener('pointerleave', () => el.style.removeProperty('--shine'));
+}`;
 
 const page = `<!doctype html>
 <html lang="ru"><head>
@@ -337,7 +374,7 @@ const page = `<!doctype html>
 header,.brand,form,.examples{display:flex;align-items:center}header{justify-content:space-between}
 .brand{font-weight:680;gap:12px;font-size:17px;line-height:1.25}
 button,input{font:inherit}button{cursor:pointer;transition:background .2s,transform .2s;border:0;color:var(--blue);font-weight:600;background:white}
-button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
+dialog button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #78abfa;outline-offset:3px}
 #faq{width:min(580px,94vw);max-height:82dvh;border:0;border-radius:20px;padding:20px;color:var(--navy)}
 #faq[open]{display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
@@ -347,7 +384,7 @@ button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible
 #faq-close{padding:9px;font-size:14px;border-radius:8px}
 #faq-search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
 #faq-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:4px}
-#faq-list button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
+#faq-list button{background:#ffffff4d;display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
 #pending{margin:0 0 10px 6px;font-size:14px;color:var(--muted)}
 #pending span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 2px;animation:pulse 1s infinite alternate}
 #pending span:nth-child(2){animation-delay:.18s}#pending span:nth-child(3){animation-delay:.36s}
@@ -376,9 +413,10 @@ main>header{margin:0 10px clamp(16px,3vh,36px)}
 .mark i,.orb i{width:3px;height:12px;background:white;border-radius:10px;transform:skew(-12deg)}
 .mark i:nth-child(2){height:22px}.mark i:nth-child(3){height:28px}.mark i:last-child{height:17px}
 .icon{width:1.24em;height:1.24em;flex:none;pointer-events:none}
-.glass,.example,.choices button,#chat,dialog{background:radial-gradient(110px 55px at var(--shine,18%) 0,#ffffff75,transparent),#ffffff66;border:1px solid #ffffffcf;box-shadow:inset 0 1px 2px white,inset 0 -2px 3px #739bff28,0 4px 13px #264ca318;backdrop-filter:blur(16px) saturate(155%);border-radius:36px;color:#14397c;font-size:14px;font-weight:550;padding:11px 16px;text-decoration:none}
-article{display:grid;grid-template-columns:34% 1fr;padding:10px;background:linear-gradient(130deg,#ffffff85,#f2f8ffac);border:1px solid #fffe;box-shadow:inset 0 2px 2px white,inset 0 -3px 4px #fff9,0 25px 70px #112c9133;backdrop-filter:blur(24px) saturate(135%);border-radius:42px}
+.glass,.example,.choices button,#chat,dialog{background:radial-gradient(110px 55px at var(--shine,18%) 0,#ffffff75,transparent),#ffffff75;border:1px solid #ffffffcf;box-shadow:inset 0 1px 2px white,inset 0 -2px 3px #739bff28,0 4px 13px #264ca318;backdrop-filter:blur(16px) saturate(155%);border-radius:36px;color:#14397c;font-size:14px;font-weight:550;padding:11px 16px;text-decoration:none}
+article{display:grid;grid-template-columns:34% 1fr;padding:10px;background:linear-gradient(130deg,#ffffff59,#f2f8ffa6 60%,#d1efff68);border:1px solid #fffe;box-shadow:inset 0 2px 2px white,inset 0 -3px 4px #fff9,0 25px 70px #112c9133;-webkit-backdrop-filter:blur(14px) saturate(148%);backdrop-filter:blur(14px) saturate(148%);border-radius:42px}
 .hero{isolation:isolate;position:relative;overflow:hidden;padding:44px 28px;color:white;border-radius:33px;background:radial-gradient(ellipse at 110% 50%,#7edefd,transparent 50%),radial-gradient(ellipse at 0 90%,#5750ee,transparent 55%),linear-gradient(145deg,#052e94,#086cea 65%,#082981);box-shadow:inset 0 2px 4px #cff9,0 10px 24px #2145bf22}
+.hero:after{content:'';position:absolute;inset:38% 18% -42% -50%;border-radius:50%;box-shadow:0 0 2px #c6ffff,0 -15px 44px #33ddff6b,inset 0 28px 47px #78dfff5c;transform:rotate(40deg);z-index:-1}
 .hero:before{content:'';position:absolute;inset:-15% -50% 30% 25%;border-radius:50%;box-shadow:0 0 2px white,0 18px 30px #66d9ff77,inset 0 -15px 40px #94dfff77;transform:rotate(31deg);z-index:-1}
 h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-.06em;line-height:1;margin:0}
 .hero p{margin:10px 0 36px}
@@ -394,12 +432,13 @@ nav .glass:nth-child(-n+2){grid-column:span 2;font-size:16px;justify-content:sta
 #welcome h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.045em;line-height:1.1;margin:22px 0 12px}
 #welcome p{margin:auto;max-width:400px;color:#3c547b;text-wrap:balance}
 .orb{width:108px;aspect-ratio:1;border-radius:100%;gap:5px;background:radial-gradient(ellipse at 32% 12%,#fff,transparent 12%),radial-gradient(ellipse at 70% 87%,#b1fdff,transparent 32%),radial-gradient(ellipse at 24% 75%,#9f68ff,transparent 49%),linear-gradient(155deg,#6cf7ff,#0b62ff 45%,#1d1bcb 77%,#83faff);box-shadow:inset 0 0 6px white,inset 0 -7px 9px #fff7,0 15px 30px #435cff44;position:relative;animation:float 5s ease-in-out infinite alternate}
+.orb:after{content:'';position:absolute;inset:-9%;border-radius:50%;border:1px solid #ffffffcf;box-shadow:inset 3px 4px 5px #fff9,inset -3px -4px 5px #71aaff70,0 6px 17px #5084ff46}
 .orb:before{content:'';position:absolute;inset:5px 10px 48%;border-radius:50%;background:linear-gradient(#fffa,transparent);transform:rotate(-18deg)}
 .orb i{width:6px;transform:none;height:15px;animation:sound 1.5s ease-in-out infinite alternate}
 .orb i:nth-child(even){height:32px;animation-delay:-.7s}.orb i:nth-child(3){height:51px;animation-delay:-1s}
 @keyframes sound{to{transform:scaleY(.62)}}@keyframes float{to{transform:translateY(-6px)}}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:start;border-radius:6px 23px 23px;padding:14px 18px;background:#ffffffc9;max-width:89%;box-shadow:0 4px 12px #2946870f;animation:rise .28s both}
-.msg.user{align-self:end;border-radius:23px 6px 23px 23px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:start;border-radius:6px 23px 23px;padding:14px 18px;border:1px solid #fffc;backdrop-filter:blur(14px);background:#ffffffa8;max-width:89%;box-shadow:0 4px 12px #2946870f;animation:rise .28s both}
+.msg.user{background:linear-gradient(155deg,#146deb,#163cc4);border-color:#95dfff;box-shadow:inset 0 2px 4px #ffffff82,0 4px 12px #194db229;align-self:end;border-radius:23px 6px 23px 23px}
 .examples,.choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:15px 0}
 .choices{justify-content:start;margin-bottom:0}.choices button{background:#e2edff}
 .example{padding:10px 13px}
@@ -407,9 +446,9 @@ nav .glass:nth-child(-n+2){grid-column:span 2;font-size:16px;justify-content:sta
 #chat:focus-within{box-shadow:0 0 0 3px #2872ff70}
 #question{flex:1;min-width:0;border:0;background:transparent;padding:10px 15px;outline:none;color:var(--navy);font-size:16px}
 #submit{width:46px;height:46px;border-radius:50%;font-size:21px}
-.privacy{text-align:center;margin:14px auto 0;max-width:475px;text-wrap:balance}
-dialog,#faq{background:#f2f8ffef;border-radius:28px;padding:22px;color:var(--navy);font-size:16px;font-weight:400}
-dialog::backdrop{backdrop-filter:blur(6px)}
+.privacy{color:#223f68;text-align:center;margin:14px auto 0;max-width:475px;text-wrap:balance}
+dialog,#faq{background:linear-gradient(130deg,#f9fcffef,#dcedffdc);box-shadow:inset 0 2px 4px white,0 25px 90px #0f297160;border:1px solid #fff9;border-radius:28px;padding:22px;color:var(--navy);font-size:16px;font-weight:400}
+dialog::backdrop{backdrop-filter:blur(6px)}#faq-list button:hover{background:#fffd}
 .glass,.example,#submit{transition:transform .35s cubic-bezier(.2,1.8,.4,1),background-color .2s}
 @media(hover:hover){.glass:hover,.example:hover,#submit:hover{transform:scale(1.035)}nav .glass:hover{background-color:#06277988}}
 .glass:active,.example:active,#submit:active{transform:scale(.94)}
@@ -434,7 +473,7 @@ ${sky}<main>
 <header>
 <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
 <a class="staff glass" href="/admin" target="_top"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 13v-2a7 7 0 0 1 14 0v5q0 5-7 5M5 11H3v6h4v-6ZM19 11h2v6h-4v-6Z"/></svg>Дежурному</a></header>
-<article>
+<article class="pane">
 <div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
 <nav aria-label="Заявки и информация"><button class="glass" id="new-ticket" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 7v10M7 12h10M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Z"/></svg>Создать заявку</button><button class="glass" id="check-status" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6M10 6v5l3 1"/></svg>Статус заявки</button><button class="glass" id="report" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 20v-7M11 20V4m7 16V9"/></svg>Отчёт</button><button class="glass" id="rules" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/></svg>Правила</button></nav>
 ${spektr}</div>
@@ -482,12 +521,7 @@ ${spektr}</div>
 </dialog>
 <script>
 const byId = id => document.getElementById(id);
-for (const el of document.querySelectorAll('.glass,.example,#submit')) {
-  el.addEventListener('pointermove', e => {
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--shine', (e.clientX - rect.left) + 'px');
-  });
-}
+${shine}
 const dialog = byId('faq');
 const search = byId('faq-search');
 const list = byId('faq-list');
@@ -884,7 +918,7 @@ function adminPage(content, status=200) {
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style></head><body class="admin">${sky}<main>
   <header class="pane"><small>Кабинет дежурного</small><h1>Спектр</h1>
-  <a href="/">← В чат</a>${spektr}</header>${content}</main></body></html>`,status);
+  <a href="/">← В чат</a>${spektr}</header>${content}</main>${content === dashboard ? '' : '<script>' + shine + '</script>'}</body></html>`,status);
 }
 
 const dashboard = `
@@ -898,6 +932,7 @@ const dashboard = `
 <a href="/admin/events.json" download>Скачать JSON ↓</a></div>
 <div id="verified" role="status"></div></section></div>
 <script>
+${shine}
 const el = id => document.getElementById(id);
 async function request(path,options) {
   const response = await fetch('/admin/' + path,options);

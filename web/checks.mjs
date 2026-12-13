@@ -83,9 +83,9 @@ function makeControl() {
   return {
     value:'', children:[], handlers,
     addEventListener(name, callback) { handlers[name] = callback; },
-    append(child) { this.children.push(child); },
+    append(...items) { this.children.push(...items); },
     focus() {}, setAttribute() {},
-    replaceChildren() { this.children = []; },
+    replaceChildren(...items) { this.children = items; },
     showModal() { this.open = true; },
     close() { this.open = false; }
   };
@@ -167,8 +167,30 @@ for (const path of ['/events.json','/queue','/verify','/change']) {
   assert.equal((await admin(path,{...owner,'oai-authenticated-user-email':'other@example.test'})).status,403);
 }
 const dashboard = await (await admin('')).text();
-new Script(dashboard.match(/<script>([\s\S]+)<\/script>/)[1]);
+const login = await (await admin('',{})).text();
+for (const view of [page,login,dashboard]) {
+  assert.match(view, /class="spektr"/);
+  assert.match(view, /class="sky"/);
+  assert.match(view, /class="pane"/);
+  assert.match(view, /backdrop-filter/);
+  assert.match(view, /prefers-reduced-motion/);
+  assert.doesNotMatch(view, /id="column"/);
+}
+assert.doesNotMatch(login, /id="queue"/);
 const queue = await (await admin('/queue')).json();
+const panel = new Map();
+const getPanel = id => {
+  if (!panel.has(id)) panel.set(id,makeControl());
+  return panel.get(id);
+};
+const dashboardCode = new Script(dashboard.match(/<script>([\s\S]+)<\/script>/)[1]);
+await dashboardCode.runInNewContext({
+  document:{querySelectorAll:() => [],getElementById:getPanel,createElement:makeControl},
+  fetch:async () => Response.json(queue)
+});
+assert.equal(getPanel('queue').children.length,queue.tickets.length);
+assert.equal(getPanel('summary').children.length,queue.summary.split('\n').length);
+assert.equal(getPanel('summary').children[0].children[0].textContent,'Всего обращений');
 assert.equal(queue.tickets.length,4);
 const {ticket,status} = queue.tickets[0];
 assert.equal((await admin('/change',owner,{ticket,status})).status,200);
