@@ -354,7 +354,7 @@ const sky = `<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYM
 <defs>
 <filter id="edge-lens" color-interpolation-filters="sRGB">
  <feTurbulence baseFrequency=".009 .014" numOctaves="1" seed="12" result="bends"/>
- <feDisplacementMap in="SourceGraphic" in2="bends" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+ <feDisplacementMap in="SourceGraphic" in2="bends" scale="4" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
 <linearGradient id="wave" x1="0" y1="0" x2=".3" y2="1">
 <stop stop-color="#fff"/><stop offset=".04" stop-color="#99faff"/><stop offset=".23" stop-color="#69bdff"/><stop offset=".55" stop-color="#3857ff"/><stop offset=".85" stop-color="#9d9bff"/><stop offset="1" stop-color="#f6dbff"/></linearGradient>
@@ -379,10 +379,10 @@ const glassBase = `
 .pane::before{background:radial-gradient(ellipse 320px 115px at var(--shine,23%) 0,#ffffff36,transparent);box-shadow:inset 2px 2px 2px #fff9,inset -2px -2px 3px #e4ffffaa}
 @supports (mask-composite:exclude){
  .pane::after{
-  content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;padding:7px;
+  content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;padding:4px;
   mask:linear-gradient(black,black) content-box,linear-gradient(black,black);mask-composite:exclude;
   background:linear-gradient(147deg,#ffffff91,transparent 17%,#dbfdff73 43%,transparent 59%,#defcff6e 93%,#fff);
-  -webkit-backdrop-filter:saturate(170%);backdrop-filter:url(#edge-lens) saturate(170%);
+  -webkit-backdrop-filter:saturate(170%);backdrop-filter:url(#edge-lens) blur(2px) saturate(155%);
  }
 }
 .glass,.example,#chat,#submit,.admin :is(button,.login,header a,.tools a){--shine:22%;position:relative;isolation:isolate}
@@ -463,7 +463,7 @@ article{display:grid;grid-template-columns:34% 1fr;padding:10px;background:linea
 h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-.06em;line-height:1;margin:0}
 .hero p{margin:10px 0 36px}
 .hero{display:flex;flex-direction:column;padding-bottom:0}
-.hero .spektr{width:calc(100% + 56px);margin:auto -28px 0;padding-top:12px;pointer-events:none}
+.hero .spektr{width:calc(100% + 56px);margin:auto -28px 0;padding:12px 0 9px;pointer-events:none}
 .outline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease-out forwards}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 nav .glass{background-color:#07398955;background-image:radial-gradient(100px 55px at var(--shine,16%) 0,#fff5,transparent);color:white;border-color:#fff7;box-shadow:inset 0 1px 2px #fff9,inset 0 -2px 4px #bbf4ff55,0 6px 15px #05296f22;padding:14px 8px}
@@ -924,7 +924,7 @@ function adminPage(content, status=200) {
   main{width:min(1020px,94%);margin:auto;padding:clamp(16px,4vh,48px) 0}
   header,section{border-radius:32px;padding:clamp(18px,3vw,30px)}
   header{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 87% -10%,#70e1ff,transparent 58%),linear-gradient(115deg,#082d98,#0565dd 65%,#4a47dc);color:white;margin-bottom:18px}
-  header .spektr{position:absolute;height:97%;max-width:49%;bottom:0;right:4%;z-index:-1}
+  header .spektr{position:absolute;height:92%;max-width:49%;bottom:8px;right:4%;z-index:-1}
   header small{font-weight:550;letter-spacing:.03em;color:#d9faff}
   h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,44px);line-height:1.13;letter-spacing:-.045em;margin:4px 0 18px}
   h2{font-size:clamp(19px,2.4vw,24px);letter-spacing:-.035em}
