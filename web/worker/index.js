@@ -489,7 +489,7 @@ byId('chat').addEventListener('submit', async event => {
       renderQuestions();
       dialog.showModal();
     }
-    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : data.category || '');
+    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : data.action === 'уточнение' ? '' : data.category || '');
   } catch {
     showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
     if (!byId('question').value) byId('question').value = question;
@@ -530,7 +530,7 @@ async function fromGroq(question, key) {
       temperature:0,
       max_completion_tokens:320,
       messages:[
-        {role:"system",content:"Выбери один самый подходящий вопрос из списка. Верни только его номер или 0, если подходящего нет. Список:\n" +
+        {role:"system",content:"Выбери один самый подходящий вопрос из списка. Верни только номер при ясном совпадении по смыслу. Для случайного набора букв, неполной реплики, отсутствия совпадения или сомнения верни 0. Не угадывай. Список:\n" +
           faq.map(([text], index) => (index + 1) + ". " + text).join("\n")},
         {role:"user",content:question}
       ]
@@ -643,6 +643,22 @@ function detectZone(q) {
   return match ? zones[match[1]] : "";
 }
 
+function conversationReply(q) {
+  if (/^(привет|приветик|здравствуйте|здравствуй|добрый день|доброе утро|добрый вечер|здарова|hello|hi)$/.test(q)) {
+    return {category:"справка",answer:"Здравствуйте! Чем помочь? Могу подсказать, как подключиться к Wi-Fi, или помочь с заявкой."};
+  }
+  if (/^(спасибо|большое спасибо|спасибо большое|благодарю|спс|thanks)$/.test(q)) {
+    return {category:"справка",answer:"Пожалуйста! Если появятся ещё вопросы, пишите."};
+  }
+  const compact = q.replaceAll(" ", "");
+  if (compact.length < 3 || /^(.)\1+$/u.test(compact) || !/[а-яa-z]/.test(q)
+      || /^(ага|угу|окей|понял[аи]?|ясно|хорошо|нет|тест|хм+|эм+|ахаха+)$/.test(q)) {
+    return {category:"непонятно",action:"уточнение",
+      answer:"Уточните, пожалуйста, с чем нужна помощь. Например, «Телефон не видит Wi-Fi» или «Как проверить статус заявки?»"};
+  }
+  return null;
+}
+
 async function classify(question, env, lookup) {
   const raw = question.trim().toLowerCase().replace(/[.!?,…]+$/u,"").trim();
   const q = normalize(raw);
@@ -681,7 +697,9 @@ async function classify(question, env, lookup) {
   if (/@|(?:\d[\s()+-]*){7}|gsk_|пароль\s*[:=]|комнат[аыуе]?\s*\d/i.test(raw)) {
     return {...rejected,answer:"Уберите контакты, номера комнат, пароли и коды доступа и повторите вопрос."};
   }
-  if (!q || /погод[ауы]|столица|рецепт блин|купить велосипед|ног у паука/.test(q)) return {...rejected,answer:unknown};
+  const reply = conversationReply(q);
+  if (reply) return reply;
+  if (/погод[ауы]|столица|рецепт блин|купить велосипед|ног у паука/.test(q)) return {...rejected,answer:unknown};
   let result;
   try { result = env.GROQ_API_KEY ? await fromGroq(question,env.GROQ_API_KEY) : {status:503}; }
   catch { result = {status:503}; }
