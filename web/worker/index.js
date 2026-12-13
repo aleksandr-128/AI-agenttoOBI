@@ -446,14 +446,22 @@ byId('status-form').onsubmit = event => {
   byId('status-dialog').close();
   sendCommand('/status ' + byId('ticket-code').value.trim());
 };
-function showMessage(text, kind, source) {
+function showMessage(text, kind, data = {}) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
   block.textContent = text;
-  if (source) {
-    const label = document.createElement('small');
-    label.textContent = source;
-    block.append(label);
+  if (data.category === 'непонятно') {
+    const actions = document.createElement('div');
+    actions.className = 'choices';
+    for (const [label, run] of [['Все вопросы', () => sendCommand('/faq')],
+                                ['Создать заявку', () => byId('ticket-dialog').showModal()]]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = run;
+      actions.append(button);
+    }
+    block.append(actions);
   }
   const log = byId('messages');
   log.append(block);
@@ -489,7 +497,7 @@ byId('chat').addEventListener('submit', async event => {
       renderQuestions();
       dialog.showModal();
     }
-    showMessage(data.answer, 'assistant', data.source === 'model' ? 'Подбор ответа · Groq' : data.source === 'faq' ? 'Справочник' : data.action === 'уточнение' ? '' : data.category || '');
+    showMessage(data.answer, 'assistant', data);
   } catch {
     showMessage('Не удалось получить ответ. Попробуйте ещё раз.', 'assistant');
     if (!byId('question').value) byId('question').value = question;
@@ -505,7 +513,7 @@ function json(data, status = 200) {
   return Response.json(data, {status, headers:{"Cache-Control":"no-store"}});
 }
 
-const unknown = "Подходящего ответа в справочнике нет. Попробуйте переформулировать вопрос.";
+const unknown = "Я могу помочь с интернетом и заявками в общежитии. Что у вас случилось?";
 const normalize = text => (text.toLowerCase().replaceAll("ё", "е").match(/[а-яa-z0-9]+/g) || []).join(" ");
 const normalizedQuestions = faq.map(([question]) => normalize(question));
 
@@ -623,7 +631,7 @@ const zones = {"а":"Крыло А","a":"Крыло А","б":"Крыло Б","b"
 const reasons = {"сеть":"Сеть","жалоба":"Жалоба","электрика":"Электрика","сбой":"Массовый сбой","помощь":"Просьба о помощи"};
 const safety = "Не прикасайтесь к повреждённому оборудованию. Сразу сообщите дежурному лично. При угрозе жизни звоните 112. ";
 const ticketHelp = "Выберите тип и зону в разделе «Создать заявку» или введите /ticket сеть А.";
-const fallback = " Откройте /faq или введите /ticket помощь А, заменив А на свою зону.";
+const fallback = " Можно выбрать вопрос из списка или отправить заявку дежурному.";
 
 function transfer(type, zone) {
   const ticket = crypto.randomUUID().replaceAll("-","").slice(0,20);
@@ -644,10 +652,12 @@ function detectZone(q) {
 }
 
 function conversationReply(q) {
-  if (/^(привет|приветик|здравствуйте|здравствуй|добрый день|доброе утро|добрый вечер|здарова|hello|hi)$/.test(q)) {
+  // Fold expressive spelling only for standalone social replies.
+  const social = q.replace(/([а-яa-z])\1+/gu, "$1");
+  if (/^(привет|приветик|здравствуйте|здравствуй|добрый день|доброе утро|добрый вечер|здарова|helo|hi)$/.test(social)) {
     return {category:"справка",answer:"Здравствуйте! Чем помочь? Могу подсказать, как подключиться к Wi-Fi, или помочь с заявкой."};
   }
-  if (/^(спасибо|большое спасибо|спасибо большое|благодарю|спс|thanks)$/.test(q)) {
+  if (/^(спасибо|большое спасибо|спасибо большое|благодарю|спс|thanks)$/.test(social)) {
     return {category:"справка",answer:"Пожалуйста! Если появятся ещё вопросы, пишите."};
   }
   const compact = q.replaceAll(" ", "");
@@ -707,7 +717,7 @@ async function classify(question, env, lookup) {
     const hint = result.status === 429 ? "Лимит Groq исчерпан." : "Модель временно недоступна.";
     return {category:"непонятно",action:"запасной ответ",reason:"Модель недоступна",answer:hint + fallback};
   }
-  if (!result.answer) return {category:"непонятно",action:"уточнение",answer:unknown + fallback};
+  if (!result.answer) return {category:"непонятно",action:"уточнение",answer:"Пока не нашёл точного ответа." + fallback};
   return {...knowledge,source:"model",answer:result.answer};
 }
 

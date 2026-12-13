@@ -45,7 +45,10 @@ try {
     assert.doesNotMatch(result.answer, /Spektr-Demo/);
     assert.equal(result.source, undefined);
   }
-  assert.match((await ask('Привет!', 'gsk_test')).answer, /Здравствуйте/);
+  for (const greeting of ['Привет!', 'приииивеетт', 'ПРИВЕЕЕЕТ 👋', 'hi', 'Helloooo', 'Здрааавствуйте']) {
+    assert.match((await ask(greeting, 'gsk_test')).answer, /Здравствуйте/, greeting);
+  }
+  assert.match((await ask('Спасииибо!', 'gsk_test')).answer, /Пожалуйста/);
   assert.match((await ask('Спасибо!', 'gsk_test')).answer, /Пожалуйста/);
   assert.equal(calls, 0);
   console.log('Короткие реплики, приветствия и благодарности обработаны без Groq.');
@@ -104,6 +107,15 @@ assert.equal(get('messages').children.length, 4);
 console.log('Чат отправляет вопросы без запроса ключа у посетителя.');
 
 const submit = () => get('chat').handlers.submit({preventDefault() {}});
+get('question').value = 'оо';
+await submit();
+const unclear = get('messages').children.at(-1);
+assert.doesNotMatch(unclear.textContent, /ticket|заменив/);
+const shortcuts = unclear.children[0].children;
+assert.equal(shortcuts[0].textContent, 'Все вопросы');
+shortcuts[1].onclick();
+assert.equal(get('ticket-dialog').open, true);
+get('ticket-dialog').close();
 get('question').value = '/faq.';
 await submit();
 assert.equal(get('faq').open, true);
