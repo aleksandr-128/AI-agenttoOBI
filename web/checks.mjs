@@ -63,6 +63,10 @@ try {
   assert.equal(reply.source, 'model');
   assert.match(reply.answer, /обнови список сетей/);
   assert.ok(!JSON.stringify(reply).includes('gsk_test'));
+  globalThis.fetch = async () => Response.json({choices:[{message:{content:'0'}}]});
+  const missed = await ask(question, 'gsk_test');
+  assert.equal(missed.action, 'уточнение');
+  assert.doesNotMatch(missed.answer, /ticket|заменив|faq/);
   globalThis.fetch = async () => new Response(null, {status:401});
   assert.match((await ask(question, 'gsk_test')).answer, /временно недоступна/);
   globalThis.fetch = async () => new Response(null, {status:429});

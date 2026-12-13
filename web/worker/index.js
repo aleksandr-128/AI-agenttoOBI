@@ -248,20 +248,11 @@ const page = `<!doctype html>
 <style>
 :root{color-scheme:light;--blue:#064bb8;--navy:#0d2952;--line:#d7e3f3;--muted:#506683}
 *{box-sizing:border-box}
-body{margin:0;color:var(--navy);background:#eff4fb;font:16px/1.5 system-ui,sans-serif}
-main{width:min(980px,calc(100% - 48px));margin:0 auto 36px}
-header,.brand,.controls,form,.examples{display:flex;align-items:center}
-header{padding:24px 0;justify-content:space-between;gap:12px}
+header,.brand,form,.examples{display:flex;align-items:center}header{justify-content:space-between}
 .brand{font-weight:680;gap:12px;font-size:17px;line-height:1.25}
-.mark{display:flex;align-items:center;justify-content:center;gap:3px;background:var(--blue);border-radius:11px;width:42px;height:42px;flex-shrink:0}
-.mark i{background:white;width:3px;border-radius:4px;height:11px;transform:skewX(-13deg);animation:wake .85s both}
-.mark i:nth-child(2){height:21px;animation-delay:.1s}.mark i:nth-child(3){height:26px;animation-delay:.2s}.mark i:last-child{height:16px;animation-delay:.3s}
-.brand small{display:block;color:var(--muted);font-size:13px;font-weight:450;margin-top:3px}
 button,input{font:inherit}button{cursor:pointer;transition:background .2s,transform .2s;border:0;color:var(--blue);font-weight:600;background:white}
 button:hover{background:#e8f1ff}button:active{transform:scale(.97)}
 button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible{outline:3px solid #78abfa;outline-offset:3px}
-.example{border-radius:12px;border:1px solid var(--line);font-size:14px;padding:10px 15px}
-.privacy{color:var(--muted);font-size:14px;margin:12px 4px 0}
 #faq{width:min(580px,94vw);max-height:82dvh;border:0;border-radius:20px;padding:20px;color:var(--navy)}
 #faq[open]{display:flex;flex-direction:column;gap:12px;animation:rise .2s ease-out}
 #faq::backdrop{background:#071d4170}
@@ -271,27 +262,6 @@ button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible
 #faq-search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
 #faq-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:4px}
 #faq-list button{display:block;width:100%;padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);font-weight:500}
-article{border-radius:24px;background:white;box-shadow:0 15px 48px #113e7a0e;overflow:hidden}
-.hero{background:linear-gradient(112deg,#042e79 0%,#0648b0 55%,#0861ce);position:relative;isolation:isolate;color:white;padding:42px 44px;overflow:hidden}
-.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,transparent,#000);z-index:-2}
-.hero svg{position:absolute;height:100%;width:60%;right:-2%;bottom:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 21%)}
-.outline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.65s ease-out forwards}
-.facade{animation:appear 1.15s .26s both}
-h1{font-size:clamp(48px,7vw,72px);line-height:1.05;letter-spacing:-.05em;margin:0 0 10px}
-.hero p{margin:0;font-size:18px;font-weight:450;color:#d9ecff}
-.chat{padding:28px 36px 32px}
-#messages{max-height:46vh;min-height:175px;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:3px 4px 14px;scrollbar-width:thin}
-.msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-radius:4px 18px 18px;padding:15px 19px;background:#eff5ff;max-width:min(86%,550px);animation:rise .32s ease-out both}
-.msg.user{align-self:flex-end;background:var(--blue);color:white;border-radius:18px 4px 18px 18px}
-.msg small{display:block;font-size:13px;margin-top:6px;color:var(--muted)}
-.examples{flex-wrap:wrap;gap:9px;margin:12px 0 18px}
-.example{border-radius:22px;text-align:left;font-weight:500;animation:rise .42s .13s backwards}
-.example:nth-child(2){animation-delay:.21s}.example:nth-child(3){animation-delay:.29s}
-form{padding:7px;gap:8px;border:1px solid #b9cee8;border-radius:16px;transition:box-shadow .2s}
-form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
-#question{flex:1;min-width:0;border:0;background:transparent;padding:10px;outline:none;color:var(--navy)}
-#submit{background:var(--blue);color:white;border-radius:11px;padding:12px 20px}
-#submit:hover{background:#053982}
 #pending{margin:0 0 10px 6px;font-size:14px;color:var(--muted)}
 #pending span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 2px;animation:pulse 1s infinite alternate}
 #pending span:nth-child(2){animation-delay:.18s}#pending span:nth-child(3){animation-delay:.36s}
@@ -300,17 +270,6 @@ form:focus-within{box-shadow:0 0 0 3px #dceaff;border-color:var(--blue)}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes pulse{from{opacity:.3}to{transform:translateY(-5px)}}
 @keyframes wake{from{transform:skewX(-13deg) scaleY(.1)}}
-@media(max-width:670px){
- main{width:calc(100% - 24px)}header{padding:16px 3px}.brand{font-size:14px;gap:8px}.brand small{font-size:12px}.mark{width:34px;height:36px}
- .hero{padding:29px 20px 34px}.hero p{font-size:15px;max-width:160px}
- .hero svg{width:79%;right:-22%;height:88%;opacity:.8;mask-image:linear-gradient(90deg,transparent 7%,black 45%)}
- .chat{padding:17px 13px}article{border-radius:18px}#messages{min-height:136px;max-height:39vh}.msg{padding:12px 14px;max-width:95%}
- .examples{gap:6px}.example{font-size:14px;padding:7px 11px}#submit{padding:12px;font-size:14px}#question{padding:8px 4px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
-.commands{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--line);padding:14px 0 0}
-.commands button,.commands a{padding:5px 0;font-size:14px;color:var(--blue)}
-.commands a{margin-left:auto}
 dialog{border:none;border-radius:20px;color:var(--navy);padding:24px;width:min(420px,95vw)}
 dialog h2{margin:0 0 16px}
 dialog::backdrop{background:#071d4170}
@@ -320,13 +279,89 @@ dialog select,dialog input{width:100%;margin-top:5px;padding:12px;border:1px sol
 dialog form div{display:flex;justify-content:flex-end;gap:8px}
 dialog form button{padding:11px 15px;border-radius:10px}
 dialog form button:last-child{background:var(--blue);color:white}
+body{margin:0;color:#102852;background:radial-gradient(ellipse at 86% 20%,#f3edff,transparent 55%),linear-gradient(130deg,#a1deff,#d6e8ff 48%,#899dff);font:16px/1.48 system-ui,sans-serif;min-height:100dvh}
+.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1100px,93%);margin:auto;padding:clamp(16px,5vh,64px) 0}
+main>header{margin:0 10px clamp(16px,3vh,36px)}
+.brand small,.privacy{color:#40577b;font-size:13px;font-weight:450}
+.brand small{display:block}
+.mark,.orb,.glass,.example,#submit{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.mark,.orb,#submit,.msg.user{background:linear-gradient(145deg,#378dff,#1244e1);color:white;box-shadow:inset 0 2px 3px #fff9,0 5px 16px #163fbb35}
+.mark{width:44px;height:44px;border-radius:15px;gap:3px}
+.mark i,.orb i{width:3px;height:12px;background:white;border-radius:10px;transform:skew(-12deg)}
+.mark i:nth-child(2){height:22px}.mark i:nth-child(3){height:28px}.mark i:last-child{height:17px}
+.icon{width:1.24em;height:1.24em;flex:none;pointer-events:none}
+.glass,.example,.choices button,#chat,dialog{background:radial-gradient(110px 55px at var(--shine,18%) 0,#ffffff75,transparent),#ffffff66;border:1px solid #ffffffcf;box-shadow:inset 0 1px 2px white,inset 0 -2px 3px #739bff28,0 4px 13px #264ca318;backdrop-filter:blur(16px) saturate(155%);border-radius:36px;color:#14397c;font-size:14px;font-weight:550;padding:11px 16px;text-decoration:none}
+article{display:grid;grid-template-columns:34% 1fr;padding:10px;background:linear-gradient(130deg,#ffffff85,#f2f8ffac);border:1px solid #fffe;box-shadow:inset 0 2px 2px white,inset 0 -3px 4px #fff9,0 25px 70px #112c9133;backdrop-filter:blur(24px) saturate(135%);border-radius:42px}
+.hero{isolation:isolate;position:relative;overflow:hidden;padding:44px 28px;color:white;border-radius:33px;background:radial-gradient(ellipse at 110% 50%,#7edefd,transparent 50%),radial-gradient(ellipse at 0 90%,#5750ee,transparent 55%),linear-gradient(145deg,#052e94,#086cea 65%,#082981);box-shadow:inset 0 2px 4px #cff9,0 10px 24px #2145bf22}
+.hero:before{content:'';position:absolute;inset:-15% -50% 30% 25%;border-radius:50%;box-shadow:0 0 2px white,0 18px 30px #66d9ff77,inset 0 -15px 40px #94dfff77;transform:rotate(31deg);z-index:-1}
+h1{font-size:clamp(40px,5.2vw,66px);letter-spacing:-.06em;line-height:1;margin:0}
+.hero p{margin:10px 0 36px}
+.hero>svg{position:absolute;width:136%;height:auto;bottom:0;left:-27%;z-index:-1;opacity:.86}
+.outline{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease-out forwards}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+nav .glass{background-color:#07398955;background-image:radial-gradient(100px 55px at var(--shine,16%) 0,#fff5,transparent);color:white;border-color:#fff7;box-shadow:inset 0 1px 2px #fff9,inset 0 -2px 4px #bbf4ff55,0 6px 15px #05296f22;padding:14px 8px}
+nav .glass:nth-child(-n+2){grid-column:span 2;font-size:16px;justify-content:start;padding-left:22px}
+.chat{padding:24px clamp(18px,3vw,40px);min-width:0;display:flex;flex-direction:column}
+#messages{height:clamp(338px,49dvh,545px);overflow:auto;display:flex;flex-direction:column;gap:14px;padding:12px 4px;scrollbar-width:thin}
+#welcome{margin:auto;text-align:center;animation:rise .55s both}
+#welcome h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.045em;line-height:1.1;margin:22px 0 12px}
+#welcome p{margin:auto;max-width:400px;color:#3c547b;text-wrap:balance}
+.orb{width:108px;aspect-ratio:1;border-radius:100%;gap:5px;background:radial-gradient(ellipse at 32% 12%,#fff,transparent 12%),radial-gradient(ellipse at 70% 87%,#b1fdff,transparent 32%),radial-gradient(ellipse at 24% 75%,#9f68ff,transparent 49%),linear-gradient(155deg,#6cf7ff,#0b62ff 45%,#1d1bcb 77%,#83faff);box-shadow:inset 0 0 6px white,inset 0 -7px 9px #fff7,0 15px 30px #435cff44;position:relative;animation:float 5s ease-in-out infinite alternate}
+.orb:before{content:'';position:absolute;inset:5px 10px 48%;border-radius:50%;background:linear-gradient(#fffa,transparent);transform:rotate(-18deg)}
+.orb i{width:6px;transform:none;height:15px;animation:sound 1.5s ease-in-out infinite alternate}
+.orb i:nth-child(even){height:32px;animation-delay:-.7s}.orb i:nth-child(3){height:51px;animation-delay:-1s}
+@keyframes sound{to{transform:scaleY(.62)}}@keyframes float{to{transform:translateY(-6px)}}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:start;border-radius:6px 23px 23px;padding:14px 18px;background:#ffffffc9;max-width:89%;box-shadow:0 4px 12px #2946870f;animation:rise .28s both}
+.msg.user{align-self:end;border-radius:23px 6px 23px 23px}
+.examples,.choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:15px 0}
+.choices{justify-content:start;margin-bottom:0}.choices button{background:#e2edff}
+.example{padding:10px 13px}
+#chat{padding:7px;background-color:#fffc;gap:6px}
+#chat:focus-within{box-shadow:0 0 0 3px #2872ff70}
+#question{flex:1;min-width:0;border:0;background:transparent;padding:10px 15px;outline:none;color:var(--navy);font-size:16px}
+#submit{width:46px;height:46px;border-radius:50%;font-size:21px}
+.privacy{text-align:center;margin:14px auto 0;max-width:475px;text-wrap:balance}
+dialog,#faq{background:#f2f8ffef;border-radius:28px;padding:22px;color:var(--navy);font-size:16px;font-weight:400}
+dialog::backdrop{backdrop-filter:blur(6px)}
+.glass,.example,#submit{transition:transform .35s cubic-bezier(.2,1.8,.4,1),background-color .2s}
+@media(hover:hover){.glass:hover,.example:hover,#submit:hover{transform:scale(1.035)}nav .glass:hover{background-color:#06277988}}
+.glass:active,.example:active,#submit:active{transform:scale(.94)}
+@media(max-width:940px){
+.hero{padding:30px 16px}.chat{padding:18px 14px}.example{font-size:13px;padding:9px}.hero p{font-size:14px}nav{gap:7px}nav .glass{font-size:13px;gap:5px}
+}
+@media(max-width:780px){
+main{width:96%;padding:14px 0}main>header{margin:0 5px 12px}.brand{font-size:13px;gap:6px}.brand small{font-size:11px}.mark{width:32px;height:34px;border-radius:11px;gap:2px}.staff{font-size:12px;padding:8px;gap:4px}
+article{display:block;padding:6px;border-radius:30px}.hero{padding:18px 14px 14px;border-radius:24px}.hero>svg{left:auto;right:-12%;top:0;width:67%;opacity:.62;mask-image:linear-gradient(90deg,transparent,black 50%)}.hero p{margin:5px 0 15px;font-size:13px}
+nav{grid-template-columns:1fr 1fr auto auto;gap:5px}nav .glass,nav .glass:nth-child(-n+2){font-size:12px;grid-column:auto;padding:10px 5px;justify-content:center}nav .glass:nth-child(n+3){font-size:0;width:36px;gap:0}nav .glass:nth-child(n+3) .icon{width:17px;height:17px}
+.chat{padding:5px 7px 12px}#messages{height:clamp(235px,calc(100dvh - 452px),450px)}
+.orb{width:74px;gap:4px}.orb i{width:4px}#welcome h2{margin:10px 0 6px;font-size:28px}#welcome p,.msg{font-size:14px}.msg{padding:12px}
+.examples{gap:5px;margin:9px 0}.example{padding:10px 8px;font-size:12px;gap:4px}.privacy{font-size:11px;margin-top:10px}#submit{width:40px;height:40px}#question{padding:7px}
+}
+@media(max-width:420px){.example .icon,nav .glass:nth-child(-n+2) .icon{display:none}.example{padding:9px 6px;font-size:11px}}
+@media(max-width:365px){.staff .icon{display:none}.brand{font-size:11px}nav .glass:nth-child(-n+2){font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.outline{stroke-dashoffset:0}}
+
 </style></head>
-<body><main>
+<body>
+<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="wave" x1="0" y1="0" x2=".3" y2="1">
+<stop stop-color="#fff"/><stop offset=".04" stop-color="#99faff"/><stop offset=".23" stop-color="#69bdff"/><stop offset=".55" stop-color="#3857ff"/><stop offset=".85" stop-color="#9d9bff"/><stop offset="1" stop-color="#f6dbff"/></linearGradient>
+<linearGradient id="film" x2=".12" y2="1">
+<stop stop-color="#fff"/><stop offset=".03" stop-color="#c1fcff"/><stop offset=".23" stop-color="#82beff" stop-opacity=".2"/><stop offset=".7" stop-color="#b3a5ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+</defs>
+<path fill="url(#wave)" d="M-50 330C470 1100 990 1050 1510 120V1000H-50Z"/>
+<path fill="url(#film)" d="M-50 470C520 1120 890 600 1510 480V890C960 500 730 1250-50 860Z"/>
+<path fill="url(#film)" d="M-50 610Q450 1140 1510 690V1000H-50Z"/>
+<path fill="url(#wave)" opacity=".55" d="M-70 30Q380 380 950 -50Q290 500 -70 170Z"/>
+</svg><main>
 <header>
 <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
-</header>
+<a class="staff glass" href="/admin" target="_top"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 13v-2a7 7 0 0 1 14 0v5q0 5-7 5M5 11H3v6h4v-6ZM19 11h2v6h-4v-6Z"/></svg>Дежурному</a></header>
 <article>
 <div class="hero"><h1>Спектр</h1><p>IT-поддержка общежития</p>
+<nav aria-label="Заявки и информация"><button class="glass" id="new-ticket" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 7v10M7 12h10M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Z"/></svg>Создать заявку</button><button class="glass" id="check-status" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6M10 6v5l3 1"/></svg>Статус заявки</button><button class="glass" id="report" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 20v-7M11 20V4m7 16V9"/></svg>Отчёт</button><button class="glass" id="rules" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/></svg>Правила</button></nav>
 <svg viewBox="0 0 570 220" preserveAspectRatio="xMidYMax slice" fill="none" stroke="#abd9ff" stroke-width="1.2" aria-hidden="true">
 <defs>
 <pattern id="window" width="23" height="31" patternUnits="userSpaceOnUse"><path d="M4 5H17V25H4ZM4 12H17M10 5V25M2 27H19"/></pattern>
@@ -347,23 +382,18 @@ dialog form button:last-child{background:var(--blue);color:white}
 <path class="outline" stroke="#e3f4ff" stroke-width="1.8" pathLength="1" d="M0 90H120V73H164L322 12L480 73H524V90H570"/>
 </svg></div>
 <section class="chat" aria-label="Чат поддержки">
-<div id="messages" role="log" aria-live="polite"><div class="msg">Здравствуйте! Помогу с Wi-Fi, подключением устройств и вопросами по заявкам. Что случилось?</div></div>
+<div id="messages" role="log" aria-live="polite">
+<div id="welcome"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<h2>Чем помочь?</h2><p>Подскажу, как подключиться к Wi-Fi, восстановить доступ или оформить заявку.</p></div></div>
 <div id="pending" role="status" hidden><span></span><span></span><span></span> Ищу ответ</div>
 <div class="examples" id="examples">
-<button type="button" class="example" data-question="/faq" aria-haspopup="dialog">Все вопросы</button>
-<button type="button" class="example" data-question="Как называется наша сеть?">Название Wi-Fi</button>
-<button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?">Забыл пароль</button>
+<button type="button" class="example" data-question="/faq" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg>Все вопросы</button>
+<button type="button" class="example" data-question="Как называется наша сеть?"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1"/></svg>Название Wi-Fi</button>
+<button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h5v-3h3v-2ZM17 7h.1"/></svg>Забыл пароль</button>
 
 </div>
-<form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit">Отправить</button></form>
+<form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit" aria-label="Отправить"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></form>
 <p class="privacy">Вопросы вне справочника могут передаваться в Groq. Не указывайте пароли и личные данные.</p>
-<div class="commands">
-<button id="new-ticket" type="button">Создать заявку</button>
-<button id="check-status" type="button">Статус заявки</button>
-<button id="report" type="button">Отчёт</button>
-<button id="rules" type="button">Правила</button>
-<a href="/admin" target="_top">Дежурному</a>
-</div>
 <dialog id="ticket-dialog" aria-labelledby="ticket-title">
 <h2 id="ticket-title">Заявка дежурному</h2>
 <form id="ticket-form">
@@ -395,6 +425,12 @@ dialog form button:last-child{background:var(--blue);color:white}
 </dialog>
 <script>
 const byId = id => document.getElementById(id);
+for (const el of document.querySelectorAll('.glass,.example,#submit')) {
+  el.addEventListener('pointermove', e => {
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--shine', (e.clientX - rect.left) + 'px');
+  });
+}
 const dialog = byId('faq');
 const search = byId('faq-search');
 const list = byId('faq-list');
@@ -468,8 +504,8 @@ function showMessage(text, kind, data = {}) {
   log.scrollTop = log.scrollHeight;
 }
 byId('examples').addEventListener('click', event => {
-  if (!event.target.dataset.question || byId('submit').disabled) return;
-  byId('question').value = event.target.dataset.question;
+  if (!event.target.closest("button")?.dataset.question || byId('submit').disabled) return;
+  byId('question').value = event.target.closest("button")?.dataset.question;
   byId('chat').requestSubmit();
 });
 byId('chat').addEventListener('submit', async event => {
@@ -478,6 +514,7 @@ byId('chat').addEventListener('submit', async event => {
   const lookup = selectedFaq === question;
   selectedFaq = null;
   if (!question || byId('submit').disabled) return;
+  byId('welcome').hidden = true;
   showMessage(question, 'user');
   byId('question').value = '';
   byId('submit').disabled = true;
