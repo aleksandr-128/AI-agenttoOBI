@@ -170,6 +170,9 @@ const dashboard = await (await admin('')).text();
 const login = await (await admin('',{})).text();
 for (const view of [page,login,dashboard]) {
   assert.match(view, /class="spektr"/);
+  assert.match(view, /id="rear-tower"/);
+  assert.match(view, /clip-path="url\(#river-front\)"/);
+  assert.equal(view.match(/<svg class="spektr".*?<\/svg>/s)[0],page.match(/<svg class="spektr".*?<\/svg>/s)[0]);
   assert.match(view, /class="sky"/);
   assert.match(view, /class="pane"/);
   assert.match(view, /backdrop-filter/);
