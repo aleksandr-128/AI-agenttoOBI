@@ -308,6 +308,25 @@ ${glazing([193,40],[626,161],[626,172],[193,54],30,1)}
 <path opacity=".75" d="M38 443H227M244 443H310M163 452H397M511 443H661M597 452H739M401 439H467"/>
 </svg>`;
 
+const sky = `<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="wave" x1="0" y1="0" x2=".3" y2="1">
+<stop stop-color="#fff"/><stop offset=".04" stop-color="#99faff"/><stop offset=".23" stop-color="#69bdff"/><stop offset=".55" stop-color="#3857ff"/><stop offset=".85" stop-color="#9d9bff"/><stop offset="1" stop-color="#f6dbff"/></linearGradient>
+<linearGradient id="film" x2=".12" y2="1">
+<stop stop-color="#fff"/><stop offset=".03" stop-color="#c1fcff"/><stop offset=".23" stop-color="#82beff" stop-opacity=".2"/><stop offset=".7" stop-color="#b3a5ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+</defs>
+<path fill="url(#wave)" d="M-50 330C470 1100 990 1050 1510 120V1000H-50Z"/>
+<path fill="url(#film)" d="M-50 470C520 1120 890 600 1510 480V890C960 500 730 1250-50 860Z"/>
+<path fill="url(#film)" d="M-50 610Q450 1140 1510 690V1000H-50Z"/>
+<path fill="url(#wave)" opacity=".55" d="M-70 30Q380 380 950 -50Q290 500 -70 170Z"/>
+</svg>`;
+const glassBase = `
+.pane{position:relative;border:1px solid #fffc;box-shadow:inset 0 2px 3px #fff9,inset 0 -3px 6px #bdefff77,0 16px 38px #123b9728}
+section.pane{background:linear-gradient(135deg,#ffffffda,#f0f8ff9c);-webkit-backdrop-filter:blur(19px) saturate(155%);backdrop-filter:blur(19px) saturate(155%)}
+body{margin:0;color:#102852;background:radial-gradient(ellipse at 86% 20%,#f3edff,transparent 55%),linear-gradient(130deg,#a1deff,#d6e8ff 48%,#899dff);font:16px/1.48 system-ui,sans-serif;min-height:100dvh}
+.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+`;
+
 const page = `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -346,8 +365,7 @@ dialog select,dialog input{width:100%;margin-top:5px;padding:12px;border:1px sol
 dialog form div{display:flex;justify-content:flex-end;gap:8px}
 dialog form button{padding:11px 15px;border-radius:10px}
 dialog form button:last-child{background:var(--blue);color:white}
-body{margin:0;color:#102852;background:radial-gradient(ellipse at 86% 20%,#f3edff,transparent 55%),linear-gradient(130deg,#a1deff,#d6e8ff 48%,#899dff);font:16px/1.48 system-ui,sans-serif;min-height:100dvh}
-.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+${glassBase}
 main{width:min(1100px,93%);margin:auto;padding:clamp(16px,5vh,64px) 0}
 main>header{margin:0 10px clamp(16px,3vh,36px)}
 .brand small,.privacy{color:#40577b;font-size:13px;font-weight:450}
@@ -412,18 +430,7 @@ nav{grid-template-columns:1fr 1fr auto auto;gap:5px}nav .glass,nav .glass:nth-ch
 
 </style></head>
 <body>
-<svg class="sky" viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-<linearGradient id="wave" x1="0" y1="0" x2=".3" y2="1">
-<stop stop-color="#fff"/><stop offset=".04" stop-color="#99faff"/><stop offset=".23" stop-color="#69bdff"/><stop offset=".55" stop-color="#3857ff"/><stop offset=".85" stop-color="#9d9bff"/><stop offset="1" stop-color="#f6dbff"/></linearGradient>
-<linearGradient id="film" x2=".12" y2="1">
-<stop stop-color="#fff"/><stop offset=".03" stop-color="#c1fcff"/><stop offset=".23" stop-color="#82beff" stop-opacity=".2"/><stop offset=".7" stop-color="#b3a5ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
-</defs>
-<path fill="url(#wave)" d="M-50 330C470 1100 990 1050 1510 120V1000H-50Z"/>
-<path fill="url(#film)" d="M-50 470C520 1120 890 600 1510 480V890C960 500 730 1250-50 860Z"/>
-<path fill="url(#film)" d="M-50 610Q450 1140 1510 690V1000H-50Z"/>
-<path fill="url(#wave)" opacity=".55" d="M-70 30Q380 380 950 -50Q290 500 -70 170Z"/>
-</svg><main>
+${sky}<main>
 <header>
 <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div></div>
 <a class="staff glass" href="/admin" target="_top"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 13v-2a7 7 0 0 1 14 0v5q0 5-7 5M5 11H3v6h4v-6ZM19 11h2v6h-4v-6Z"/></svg>Дежурному</a></header>
@@ -836,28 +843,60 @@ function adminPage(content, status=200) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Спектр · Дежурный</title>
   <style>
-  *{box-sizing:border-box}body{margin:0;background:#eff4fb;color:#10294f;font:16px/1.5 system-ui,sans-serif}
-  main{max-width:980px;margin:32px auto;padding:0 16px}
-  header{background:linear-gradient(110deg,#042e79,#0861ce);color:white;padding:25px;border-radius:20px}
-  h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,5vw,36px)}h2{font-size:21px}
-  a,button{color:#064bb8;font:inherit;font-weight:600;cursor:pointer}
-  header a{color:white}button,.login{display:inline-block;background:#064bb8;color:white;border:0;border-radius:10px;padding:10px 14px;text-decoration:none}
-  button:disabled{opacity:.5}section{background:white;margin:16px 0;padding:20px;border-radius:18px}
+  ${glassBase}
+  *{box-sizing:border-box}
+  main{width:min(1020px,94%);margin:auto;padding:clamp(16px,4vh,48px) 0}
+  header,section{border-radius:32px;padding:clamp(18px,3vw,30px)}
+  header{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 87% -10%,#70e1ff,transparent 58%),linear-gradient(115deg,#082d98,#0565dd 65%,#4a47dc);color:white;margin-bottom:18px}
+  header .spektr{position:absolute;height:97%;max-width:49%;bottom:0;right:4%;z-index:-1}
+  header small{font-weight:550;letter-spacing:.03em;color:#d9faff}
+  h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,44px);line-height:1.13;letter-spacing:-.045em;margin:4px 0 18px}
+  h2{font-size:clamp(19px,2.4vw,24px);letter-spacing:-.035em}
+  a,button{color:#093d9a;font:inherit;font-weight:600;cursor:pointer}
+  button,.login,header a,#report a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;text-decoration:none;padding:11px 18px;border-radius:32px;color:#0b3b92;border:1px solid #fffd;background:#ffffff75;transition:transform .32s cubic-bezier(.15,1.8,.4,1)}
+  header a{color:white;background:#143d9188;border-color:#fff8}
+  button,.login{color:white;background:linear-gradient(140deg,#1271f6,#163fc6);border-color:#d6ebff85}
+  :focus-visible{outline:3px solid #5ccfff;outline-offset:3px}
+  button:disabled{opacity:.55;cursor:wait}
+  section>p{margin:10px 0 18px}
   .row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
-  .row{padding:14px 0;border-top:1px solid #d7e3f3}
-  .row div{display:grid;gap:4px}small{font-size:14px;color:#516785}
-  #summary,#notice{white-space:pre-line}#notice{color:#8a2c20}
-  #report{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-  #verify{margin:12px 0}#verified{overflow-wrap:anywhere}code{font-size:15px}
-  </style></head><body><main><header><h1>Спектр · Дежурный</h1><a href="/">В чат</a></header>${content}</main></body></html>`,status);
+  .row{padding:14px 0;border-top:1px solid #ffffffac}
+  .row div{display:grid;gap:4px}small{font-size:14px;color:#304c72}
+  #notice:empty{display:none}#notice{color:#8a2c20}
+  #queue{margin-top:16px}
+  #report{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px}
+  #summary{display:grid;gap:4px;margin-top:14px;font-variant-numeric:tabular-nums}
+  #summary div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}
+  #summary b{background:#ffffff80;border-radius:18px;padding:2px 10px;color:#0a409f}
+  #summary div:first-child{font-weight:650;font-size:18px;border-bottom:1px solid #fffd;padding-bottom:10px}
+  #summary div:first-child b{background:#134fc7;color:white}
+  #verified{overflow-wrap:anywhere;margin-top:16px;font-size:14px}
+  .tools{display:grid;gap:12px;margin-top:24px}
+  code{font-size:15px}
+  @media(hover:hover){button:hover,header a:hover,.tools a:hover,.login:hover{transform:scale(1.035)}}
+  button:active,header a:active,.tools a:active,.login:active{transform:scale(.96)}
+  @media(max-width:680px){
+    #report{grid-template-columns:1fr;gap:12px;margin-top:12px}
+    header,section{border-radius:24px}header{margin-bottom:12px}header .spektr{right:1%;width:43%;height:auto}
+    header small{font-size:12px}button,.login,header a,#report a{font-size:14px;padding:10px 13px}
+    nav{gap:6px}#summary{font-size:15px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style></head><body class="admin">${sky}<main>
+  <header class="pane"><small>Кабинет дежурного</small><h1>Спектр</h1>
+  <a href="/">← В чат</a>${spektr}</header>${content}</main></body></html>`,status);
 }
 
 const dashboard = `
-<section><nav><h2>Очередь заявок</h2><button id="refresh">Обновить</button></nav>
+<section class="pane"><nav><h2>Очередь заявок</h2><button id="refresh">Обновить</button></nav>
 <p id="notice" role="status"></p><div id="queue">Загрузка…</div></section>
-<section id="report"><div><h2>Сводка за всё время</h2><div id="summary"></div></div>
-<div><h2>Журнал событий</h2><a href="/admin/events.json" download>Скачать JSON</a><br>
-<button id="verify">Проверить цепочку</button><div id="verified" role="status"></div></div></section>
+<div id="report">
+<section class="pane"><h2>Сводка за всё время</h2><div id="summary"></div></section>
+<section class="pane"><h2>Журнал событий</h2>
+<p>Проверьте целостность записей по цепочке SHA-256 или скачайте журнал для анализа.</p>
+<div class="tools"><button id="verify">Проверить цепочку</button>
+<a href="/admin/events.json" download>Скачать JSON ↓</a></div>
+<div id="verified" role="status"></div></section></div>
 <script>
 const el = id => document.getElementById(id);
 async function request(path,options) {
@@ -897,7 +936,13 @@ async function refresh() {
   try {
     const data = await request('queue');
     if (current !== revision) return;
-    el('summary').textContent = data.summary;
+    el('summary').replaceChildren(...data.summary.split('\\n').map(line => {
+      const row = node('div','');
+      const split = line.lastIndexOf(': ');
+      if (split < 0) return node('div',line);
+      row.append(node('span',line.slice(0,split)),node('b',line.slice(split+2)));
+      return row;
+    }));
     el('queue').replaceChildren(...data.tickets.map(renderTicket));
     if (!data.tickets.length) el('queue').textContent = 'Открытых заявок нет.';
   } catch (error) { el('notice').textContent = error.message; }
@@ -916,8 +961,8 @@ async function admin(request,env,path) {
   const email = request.headers.get("oai-authenticated-user-email");
   if (!user || !email || !env.ADMIN_EMAIL || email.toLowerCase() !== env.ADMIN_EMAIL.trim().toLowerCase()) {
     if (path !== "/admin") return json({}, user ? 403 : 401);
-    if (user) return adminPage('<section>Доступ предоставлен владельцу сайта. <a target="_top" href="/signout-with-chatgpt?return_to=%2Fadmin">Сменить аккаунт</a></section>',403);
-    return adminPage('<section><h2>Кабинет дежурного</h2><p>Для доступа к очереди войдите с аккаунтом владельца сайта.</p><a class="login" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Войти через ChatGPT</a></section>');
+    if (user) return adminPage('<section class="pane">Доступ предоставлен владельцу сайта. <a target="_top" href="/signout-with-chatgpt?return_to=%2Fadmin">Сменить аккаунт</a></section>',403);
+    return adminPage('<section class="pane"><h2>Вход в кабинет</h2><p>Для доступа к очереди войдите с аккаунтом владельца сайта.</p><a class="login" target="_top" href="/signin-with-chatgpt?return_to=%2Fadmin">Войти через ChatGPT</a></section>');
   }
   const db = env.DB;
   if (request.method === "GET") {
