@@ -252,12 +252,19 @@ for (const view of [page,login,dashboard]) {
   assert.match(view, /id="rear-tower"/);
   assert.match(view, /clip-path="url\(#river-front\)"/);
   assert.equal(view.match(/<svg class="spektr".*?<\/svg>/s)[0],page.match(/<svg class="spektr".*?<\/svg>/s)[0]);
-  assert.match(view, /class="sky"/);
-  assert.match(view, /class="pane"/);
-  assert.match(view, /backdrop-filter/);
+  for (const name of ['poster', 'wordmark', 'grain', 'collage', 'pane']) {
+    assert.match(view, new RegExp('class="[^"]*\\b' + name + '\\b[^"]*"'));
+  }
+  assert.match(view, /href="\/golos-v1\.woff2"/);
   assert.match(view, /prefers-reduced-motion/);
   assert.doesNotMatch(view, /id="column"/);
 }
+assert.match(page, /class="mascot"/);
+const font = await site.fetch(new Request(url + '/golos-v1.woff2'));
+assert.equal(font.status, 200);
+assert.equal(font.headers.get('Content-Type'), 'font/woff2');
+assert.equal(Buffer.from(await font.arrayBuffer()).toString('ascii', 0, 4), 'wOF2');
+console.log('Проверены плакат, коллаж и шрифт Golos Text в чате, на странице входа и в кабинете.');
 assert.doesNotMatch(login, /id="queue"/);
 const queue = await (await admin('/queue')).json();
 const panel = new Map();
