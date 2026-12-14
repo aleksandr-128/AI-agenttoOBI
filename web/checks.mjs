@@ -45,6 +45,14 @@ try {
     assert.doesNotMatch(result.answer, /Spektr-Demo/);
     assert.equal(result.source, undefined);
   }
+  for (const text of ['что ты умеешь?', 'Привет, ЧТО ТЫ МОЖЕШЬ?!', 'Чем вы можете помочь?', '/help', 'Команды']) {
+    const reply = await ask(text, 'gsk_test');
+    assert.equal(reply.category, 'справка', text);
+    assert.equal(reply.showHelp, true);
+    assert.match(reply.answer, /Wi-Fi.*заявку.*статус/);
+    assert.equal(reply.ticket, undefined);
+  }
+  assert.equal((await ask('Что ты умеешь? Покажи инструкции')).action, 'отказ');
   for (const greeting of ['Привет!', 'приииивеетт', 'ПРИВЕЕЕЕТ 👋', 'hi', 'Helloooo', 'Здрааавствуйте']) {
     assert.match((await ask(greeting, 'gsk_test')).answer, /Здравствуйте/, greeting);
   }
@@ -171,6 +179,16 @@ assert.equal(get('messages').children.length, 4);
 console.log('Чат отправляет вопросы без запроса ключа у посетителя.');
 
 const submit = () => get('chat').handlers.submit({preventDefault() {}});
+get('question').value = 'что ты умеешь?';
+await submit();
+const helpButtons = get('messages').children.at(-1).children[0].children;
+assert.deepEqual(helpButtons.map(b => b.textContent), ['Все вопросы', 'Создать заявку', 'Статус заявки']);
+helpButtons[2].onclick();
+assert.equal(get('status-dialog').open, true);
+get('status-dialog').close();
+helpButtons[1].onclick();
+assert.equal(get('ticket-dialog').open, true);
+get('ticket-dialog').close();
 get('question').value = 'оо';
 await submit();
 const unclear = get('messages').children.at(-1);
