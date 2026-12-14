@@ -863,11 +863,15 @@ function showMessage(text, kind, data = {}) {
   const block = document.createElement('div');
   block.className = 'msg ' + kind;
   block.textContent = text;
-  if (data.category === 'непонятно') {
+  if (data.category === 'непонятно' || data.showHelp) {
     const actions = document.createElement('div');
     actions.className = 'choices';
-    for (const [label, run] of [['Все вопросы', () => sendCommand('/faq')],
-                                ['Создать заявку', () => byId('ticket-dialog').showModal()]]) {
+    const options = [
+      ['Все вопросы', () => sendCommand('/faq')],
+      ['Создать заявку', () => byId('ticket-dialog').showModal()]
+    ];
+    if (data.showHelp) options.push(['Статус заявки', () => byId('status-dialog').showModal()]);
+    for (const [label, run] of options) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label;
@@ -1088,6 +1092,11 @@ async function classify(question, env, lookup) {
   const q = normalize(raw);
   const [command, arg, location, extra] = raw.split(/\s+/);
   const help = {category:"справка", source:"faq"};
+  if (raw === "/help" || (!raw.startsWith("/") &&
+      /^(?:(?:привет|здравствуйте) )?(?:что (?:ты |вы )?(?:умеешь|умеете|можешь|можете)|чем (?:ты |вы )?(?:можешь|можете) помочь|как пользоваться (?:чатом|ботом)|кто ты|помощь|команды|какие (?:есть )?команды)$/.test(q))) {
+    return {category:"справка", showHelp:true,
+      answer:"Помогу подключиться к Wi-Fi, разобраться со сбоями сети и восстановлением доступа. Здесь можно создать заявку дежурному или проверить её статус по коду."};
+  }
   if (raw === "/faq") return {...help, answer:"Выберите вопрос из списка. Открыть его снова можно кнопкой «Все вопросы».",
     questions:faq.map(([title]) => title)};
   if (raw === "/report") return {category:"отчёт",answer:await summary(env.DB)};
