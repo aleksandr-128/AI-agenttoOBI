@@ -1,0 +1,18 @@
+<svg viewBox="0 0 700 727" xmlns="http://www.w3.org/2000/svg"><title>Спектр · Обработка обращения в веб-чате</title><style>svg{font:16px Arial,sans-serif;text-anchor:middle;fill:#14334b}rect,polygon{stroke:#24617c;stroke-width:1.6;fill:#edf6fc}polygon{fill:#fff4d8;stroke:#97620d}.line{fill:none;stroke:#315670;stroke-width:1.8;marker-end:url(#a)}</style><rect width="700" height="727" style="fill:white;stroke:none"/><defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#315670" d="M0 0L6 3L0 6Z"/></marker></defs>
+<rect x="215" y="5" width="270" height="44" rx="22"/><text x="350" y="33">Сообщение жильца</text>
+<path class="line" d="M350 49V76"/><rect x="190" y="76" width="320" height="44"/><text x="350" y="104">Проверить правила и определить тему</text>
+<path class="line" d="M350 120V148"/><polygon points="350,148 483,193 350,238 217,193"/><text x="350" y="199">Какой запрос?</text>
+<path class="line" d="M217 193H98V273"/><path class="line" d="M483 193H602V273"/><path class="line" d="M350 238V273"/>
+<text x="98" y="180">Запрещённый</text><text x="602" y="180">Нужен дежурный</text><text x="398" y="259">Вопрос</text>
+<rect x="8" y="273" width="180" height="60"/><text x="98" y="298">Отказать и указать</text><text x="98" y="319">тематику чата</text>
+<rect x="230" y="273" width="240" height="60"/><text x="350" y="298">Поиск в справочнике</text><text x="350" y="319">и при необходимости ИИ</text>
+<rect x="513" y="273" width="178" height="60"/><text x="602" y="298">Записать заявку</text><text x="602" y="319">в очередь</text>
+<path class="line" d="M602 333V388"/><rect x="513" y="388" width="178" height="58"/><text x="602" y="412">После записи</text><text x="602" y="433">выдать код</text>
+<path class="line" d="M350 333V367"/><polygon points="350,367 482,418 350,469 218,418"/><text x="350" y="424">Итог поиска?</text>
+<path class="line" d="M218 418H185V522"/><path class="line" d="M350 469V522"/><path class="line" d="M482 418H495V522"/>
+<text x="187" y="503">Найдено</text><text x="350" y="503">Нет совпадения</text><text x="499" y="503">Сбой ИИ</text>
+<rect x="112" y="522" width="145" height="60"/><text x="185" y="547">Ответить</text><text x="185" y="568">из базы</text>
+<rect x="278" y="522" width="144" height="60"/><text x="350" y="547">Попросить</text><text x="350" y="568">уточнить</text>
+<rect x="438" y="522" width="139" height="60"/><text x="507" y="547">Предложить</text><text x="507" y="568">FAQ или заявку</text>
+<path d="M98 333V622H602V446M185 582V622M350 582V622M495 582V622" stroke="#315670" stroke-width="1.8" fill="none"/><path class="line" d="M350 622V656"/>
+<rect x="118" y="656" width="464" height="57" rx="12" style="fill:#dff5ee"/><text x="350" y="680">Зафиксировать решение в журнале</text><text x="350" y="701">Время · категория · действие · связь с прошлой записью</text></svg>
