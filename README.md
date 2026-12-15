@@ -99,7 +99,11 @@ python3 analyze.py docs/analysis/sample.csv
 ## Материалы проекта
 
 - [ТЗ в Markdown](docs/tz.md) и [схема работы](docs/schema/README.md)
-- [Материалы опроса и вопросы для интервью](docs/survey/README.md)
+- [Результаты семи анкет](docs/survey/results.md), [сводка Excel](docs/survey/results.xlsx) и [заметки](docs/survey/evidence/summary.md)
+- [Бизнес-процесс](docs/business-process.md) и [схема веб-чата](docs/schema/web-flow.svg)
+- [Проверка требований](docs/requirements.md) и [безопасность](docs/security-review.md)
+- [12 проверок интерфейса](docs/web-qa-2026-12-14.md) и [21 запрос к сайту с Groq](docs/groq-live.md)
+- [Речь и демонстрация для защиты](docs/defense.md)
 - [Журнал промптов](docs/prompt-log.md)
 - [Тест-план и результаты 26 сценариев](docs/test-plan.md)
 - [Три исправления с примерами до и после](docs/fixes.md)
