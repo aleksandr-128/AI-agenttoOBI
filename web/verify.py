@@ -8,6 +8,8 @@ from pathlib import Path
 FIELDS = ('seq', 'timestamp', 'category', 'action', 'reason', 'zone', 'ticket', 'status')
 
 
+# Проверяем состав полей, нумерацию и цепочку выгрузки D1. Порядок значений
+# должен совпадать с eventHash в worker/index.js.
 def verify(rows):
     if not isinstance(rows, list):
         raise ValueError('Ожидался JSON-массив событий')

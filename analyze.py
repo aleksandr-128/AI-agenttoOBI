@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 
+# Сравниваем соседние этапы внутри одного обращения, чтобы не смешать разные заявки.
 def transitions(rows):
     cases = defaultdict(list)
     for row in rows:

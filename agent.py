@@ -20,10 +20,13 @@ HELP = '/rules — правила; /faq — список вопросов; /tick
 ZONES = {'а': 'крыло А', 'б': 'крыло Б', 'зал': 'читальный зал'}
 
 
+# Сводим разные регистры, «ё» и знаки препинания к единой форме для поиска.
 def normalize(text):
     return ' '.join(re.findall(r'[а-яa-z0-9]+', text.lower().replace('ё', 'е')))
 
 
+# Сначала проверяем команды и правила передачи. При сходстве ниже 0,62
+# предлагаем модели выбрать номер ответа из справочника, если она подключена.
 def route(db, message, case, model=None):
     raw = message.strip()
     words = raw.lower().split()
@@ -72,6 +75,8 @@ def route(db, message, case, model=None):
     return 'непонятно', 'уточнение', 'Не знаю ответа. '+HELP
 
 
+# Один case_id связывает приём и решение. Обе записи и возможная заявка
+# сохраняются в одной транзакции, без текста сообщения.
 def handle(db, message, model=None):
     case = uuid.uuid4().hex[:12]
     with db:

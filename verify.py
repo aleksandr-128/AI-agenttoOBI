@@ -6,6 +6,8 @@ from contextlib import closing
 from journal import FIELDS, GENESIS, digest
 
 
+# Сверяем ссылку на предыдущую запись и заново вычисляем хэш текущей.
+# При первом несовпадении сообщаем номер строки.
 def verify(path):
     previous = GENESIS
     count = 0

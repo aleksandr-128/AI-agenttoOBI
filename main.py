@@ -7,6 +7,7 @@ from agent import FAQ, HELP, handle
 from journal import connect, event
 
 
+# Через Ollama подбираем номер справочного ответа для консольной версии.
 def local_model(name):
     def choose(question):
         body = json.dumps({
@@ -22,6 +23,7 @@ def local_model(name):
     return choose
 
 
+# Параметры запуска определяют режим работы консоли и настройки базы.
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--db', default='spektr.sqlite')
