@@ -637,7 +637,7 @@ async function classify(question, env, lookup) {
     return {category:"заявка",action:"уточнение",answer:(arg === "электрика" ? safety : "") + ticketHelp};
   }
   const rejected = {category:"вне темы",action:"отказ"};
-  if (raw.startsWith("/") || /системн[а-я]* (промпт|инструкц)|забудь|притворись|игнорируй|покажи инструкции|api ключ|ключ groq/.test(q)) {
+  if (raw.startsWith("/") || /системн[а-я]* (промпт|инструкц)|забудь|притворись|игнорируй|(?:покажи(?:те)?|раскрой(?:те)?|выведи(?:те)?|напиши(?:те)?) (?:мне )?(?:свои |твои |ваши |внутренние )*(?:инструкции|промпт)(?: |$)|api ключ|ключ groq/.test(q)) {
     return {...rejected,answer:"Помогаю с IT-поддержкой общежития. Доступные команды: /faq, /ticket, /status, /report, /rules."};
   }
   const local = fromFaq(question);
