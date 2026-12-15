@@ -1,6 +1,6 @@
 import {spektr} from './building.js';
 
-// A sheet of uncoated stock, tiled so grain costs the same at every window size.
+// Повторяем фрагмент текстуры матовой бумаги, чтобы не пересчитывать зерно для всего окна.
 export const grain = `<svg class="grain" aria-hidden="true" focusable="false" width="100%" height="100%">
 <defs>
  <filter id="fibre" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -14,7 +14,7 @@ export const grain = `<svg class="grain" aria-hidden="true" focusable="false" wi
 </defs>
 <rect width="100%" height="100%" fill="url(#paper-grain)"/></svg>`;
 
-// The six letters share a cap height but have different cuts, widths and counters.
+// У шести букв общая высота, но разные срезы, ширина и просветы.
 export const title = `<h1 class="wordmark"><span class="sr">Спектр</span>
 <svg viewBox="0 0 600 163" fill="currentColor" aria-hidden="true">
  <path d="M105 64H64V40Q64 29 54 29T44 40V123Q44 134 54 134T64 123V94H105V119Q105 163 53 163Q1 163 1 119V44Q1 0 53 0T105 44Z"/>
@@ -25,7 +25,7 @@ export const title = `<h1 class="wordmark"><span class="sr">Спектр</span>
  <path fill-rule="evenodd" d="M510 3H560Q599 3 599 42V67Q599 106 561 106H550V160H510ZM550 33V77H555Q563 77 563 67V43Q563 33 555 33Z"/>
 </svg></h1>`;
 
-// Ragged scissor cuts mark the paper edges. The seed keeps the silhouette stable.
+// Фиксированное начальное значение генератора сохраняет форму неровного края бумаги.
 function torn(points, tooth) {
   let seed = 41;
   const jitter = () => (seed = seed * 16807 % 2147483647)/2147483647 - .5;
@@ -82,7 +82,7 @@ ${spektr}
  </g>
 </svg></div>`;
 
-// Silkscreen mascot. A separate wrist and eyelids keep the motion local.
+// Кисть и веки персонажа двигаются независимо от остального рисунка.
 export const mascot = `<svg class="mascot" viewBox="0 0 236 155" fill="none" stroke="#111113" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <defs><pattern id="shade" width="4.3" height="4.3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><circle cx="2" cy="2" r="1.05" fill="#151518" stroke="none"/></pattern></defs>
 <ellipse cx="113" cy="141" rx="83" ry="7" stroke="none" fill="#121212"/>

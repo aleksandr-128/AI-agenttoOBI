@@ -11,8 +11,8 @@ function glazing(a,b,c,d,columns,rows) {
   return '<path opacity=".68" d="'+grid(a,b,d,c,columns)+'"/><path opacity=".92" d="'+grid(a,d,b,c,rows)+'"/>';
 }
 
-// Floor edges in the street view, from the near corner to the foreshortened end.
-// The upper curtain wall leans back. Narrow metal vents alternate between floors.
+// Линии этажей идут от ближнего угла к дальнему торцу с учётом перспективы.
+// Верх фасада наклонён назад. Между этажами чередуются узкие решётки вентиляции.
 function riverWall() {
   const edges = [
     [218,16,1558,641],[216,96,1576,680],[213,172,1591,720],
@@ -24,7 +24,7 @@ function riverWall() {
     const t = 2*s/(1+s);
     return Math.round(x+(u-x)*t)+' '+Math.round(y+(v-y)*t);
   }
-  // Use the same edges as the glazing so the evening lights follow the perspective.
+  // Вечерняя подсветка повторяет линии остекления, сохраняя перспективу.
   const litPanes = [[],[3,8,9,20,27],[2,13,16,24,25,30],[5,11,21,29],
     [1,7,8,14,23,32],[4,10,19,25],[2,6,12,16,27,28]];
   let seams='', vents='', lights='';

@@ -1,4 +1,4 @@
-// The same landscape is drawn at normal scale and enlarged inside the sliding lens.
+// Внутри подвижной линзы показываем увеличенную копию пейзажа.
 const landscape = `<span class="scenery" aria-hidden="true">
 <svg viewBox="0 0 124 48" preserveAspectRatio="none">
  <path fill="#fff" opacity=".8" d="M-5 23Q0 19 6 22Q11 18 15 24Q22 25 22 28H-5ZM34 14Q37 10 41 12Q46 6 51 12Q56 11 58 15H34Z"/>
@@ -23,7 +23,7 @@ export const themeButton = `<button id="theme" type="button" role="switch" aria-
  <span class="lens" aria-hidden="true">${landscape}</span>
 </button>`;
 
-// Apply the saved palette before first paint. The switch also works without storage.
+// Применяем сохранённую тему до отрисовки. Переключатель работает и без доступа к хранилищу.
 export const paletteInit = `<script data-palette>
 try {
   if (localStorage.getItem('spektr.theme') === 'dark') document.documentElement.dataset.theme = 'dark';
@@ -141,7 +141,7 @@ export const appearanceCSS = `
  width:var(--cap);transform:translateX(var(--x));box-shadow:0 3px 8px #081e6480,0 1px 1px #0c286340;
  transition:scale .32s cubic-bezier(.2,1.7,.3,1);scale:1;transform-origin:calc(50% + var(--x)) 50%;
 }
-/* Centre the magnified copy on the moving cap so features stay aligned as it slides. */
+/* Центрируем увеличенную копию под линзой, чтобы детали совпадали при движении. */
 #theme .lens .scenery{
  left:calc(-1*var(--x));transform-origin:calc(var(--x) + var(--cap)/2) 50%;transform:scale(1.27);transition:transform .28s;
 }

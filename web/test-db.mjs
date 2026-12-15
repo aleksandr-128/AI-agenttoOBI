@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 
-// Run the same queries as the hosted Worker against a disposable SQLite database.
+// Проверяем запросы серверной версии на временной базе SQLite.
 export function testDatabase() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('./drizzle/0000_events.sql', import.meta.url), 'utf8'));

@@ -461,7 +461,7 @@ const unknown = "Я могу помочь с интернетом и заявк�
 const normalize = text => (text.toLowerCase().replaceAll("ё", "е").match(/[а-яa-z0-9]+/g) || []).join(" ");
 const normalizedQuestions = faq.map(([question]) => normalize(question));
 
-// Keep the wording in the FAQ and match paraphrases without relying on row numbers.
+// Связываем перефразированные вопросы с текстом FAQ, чтобы перестановка записей не меняла ответ.
 const answers = new Map(faq);
 function relatedAnswer(q) {
   if (/журнал/.test(q) && /провер|сверить|убедиться/.test(q) &&
@@ -490,6 +490,8 @@ function fromFaq(question) {
   return matches.length === 1 ? faq[matches[0]][1] : null;
 }
 
+// Отправляем в Groq вопрос и нумерованный список заголовков FAQ.
+// Принимаем только одну или две цифры. Текст ответа берём из своего справочника.
 async function fromGroq(question, key) {
   const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method:"POST",
@@ -520,6 +522,8 @@ async function fromGroq(question, key) {
 
 const genesis = "0".repeat(64);
 
+// Включаем prev_hash первым в массив для SHA-256. У первой записи это 64 нуля.
+// При изменении порядка полей нужно учитывать формат старых выгрузок и web/verify.py.
 async function eventHash(entry) {
   const values = [entry.prev_hash, entry.seq, entry.timestamp, entry.category,
     entry.action, entry.reason, entry.zone, entry.ticket, entry.status];
@@ -528,11 +532,12 @@ async function eventHash(entry) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// Последнее событие с этим кодом определяет текущий статус заявки.
 async function currentTicket(db, code) {
   return db.prepare("SELECT * FROM events WHERE ticket=? ORDER BY seq DESC LIMIT 1").bind(code).first();
 }
 
-// A ticket is an event. Its latest event determines its current state.
+// Каждая смена статуса добавляет событие в D1. В журнал попадают только служебные поля.
 async function appendEvent(db, event, expectedStatus) {
   for (let attempt = 0; attempt < 10; attempt++) {
     const tail = await db.prepare("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1").first();
@@ -544,7 +549,7 @@ async function appendEvent(db, event, expectedStatus) {
       prev_hash:tail?.hash ?? genesis
     };
     entry.hash = await eventHash(entry);
-    // Compare and append in one statement. Recompute the link after competing writes.
+    // Проверяем последний хэш и вставляем строку одним запросом. Если другой запрос успел раньше, повторяем расчёт.
     const result = await db.prepare(
       "INSERT INTO events (seq,timestamp,category,action,reason,zone,ticket,status,prev_hash,hash) " +
       "SELECT ?,?,?,?,?,?,?,?,?,? WHERE COALESCE((SELECT hash FROM events ORDER BY seq DESC LIMIT 1),?)=?"
@@ -555,6 +560,7 @@ async function appendEvent(db, event, expectedStatus) {
   throw new Error("Journal busy");
 }
 
+// Группируем обращения по категориям без служебных действий и запросов отчёта.
 async function summary(db) {
   const {results} = await db.prepare(
     "SELECT category, COUNT(*) AS count, SUM(action='передано человеку') AS sent, " +
@@ -567,6 +573,7 @@ async function summary(db) {
     "Передано человеку: " + total("sent"), "Запасных ответов: " + total("fallback")].join("\n");
 }
 
+// Фиксируем верхнюю границу выгрузки, чтобы новые записи не меняли её во время чтения.
 async function readJournal(db) {
   const rows = [];
   let after = 0;
@@ -597,6 +604,7 @@ const safety = "Не прикасайтесь к повреждённому об
 const ticketHelp = "Выберите тип и зону в разделе «Создать заявку» или введите /ticket сеть А.";
 const fallback = " Можно выбрать вопрос из списка или отправить заявку дежурному.";
 
+// Готовим код и данные для очереди. Сохранение выполняет ask перед отправкой ответа.
 function transfer(type, zone) {
   const ticket = crypto.randomUUID().replaceAll("-","").slice(0,20);
   const category = type === "жалоба" ? "жалоба" : "заявка";
@@ -616,7 +624,7 @@ function detectZone(q) {
 }
 
 function conversationReply(q) {
-  // Fold expressive spelling only for standalone social replies.
+  // Убираем повторы букв только в отдельных разговорных репликах.
   const social = q.replace(/([а-яa-z])\1+/gu, "$1");
   if (/^(привет|приветик|здравствуйте|здравствуй|добрый день|доброе утро|добрый вечер|здарова|helo|hi)$/.test(social)) {
     return {category:"справка",answer:"Здравствуйте! Чем помочь? Могу подсказать, как подключиться к Wi-Fi, или помочь с заявкой."};
@@ -633,6 +641,8 @@ function conversationReply(q) {
   return null;
 }
 
+// Команды и правила проверяем локально. Для свободного текста жалоба или массовый сбой
+// имеют приоритет перед обычным ответом FAQ. К Groq обращаемся в последнюю очередь.
 async function classify(question, env, lookup) {
   const raw = question.trim().toLowerCase().replace(/[.!?,…]+$/u,"").trim();
   const q = normalize(raw);
@@ -682,6 +692,7 @@ async function classify(question, env, lookup) {
   let result;
   try { result = env.GROQ_API_KEY ? await fromGroq(question,env.GROQ_API_KEY) : {status:503}; }
   catch { result = {status:503}; }
+  // Ошибка сервиса даёт запасной ответ, а отсутствие совпадения требует уточнения.
   if (result.status) {
     const hint = result.status === 429 ? "Лимит Groq исчерпан." : "Модель временно недоступна.";
     return {category:"непонятно",action:"запасной ответ",reason:"Модель недоступна",answer:hint + fallback};
@@ -690,6 +701,7 @@ async function classify(question, env, lookup) {
   return {...knowledge,source:"model",answer:result.answer};
 }
 
+// Проверяем ввод, выбираем действие и ждём записи в D1 до подтверждения пользователю.
 async function ask(request,env) {
   const raw = await request.text();
   if (raw.length > 2400) return json({},413);
@@ -792,6 +804,7 @@ el('verify').onclick = async () => {
 refresh();
 </script>`;
 
+// Перед доступом к очереди и журналу сверяем данные входа от хостинга с ADMIN_EMAIL.
 async function admin(request,env,path) {
   const user = request.headers.get("oai-authenticated-user-id");
   const email = request.headers.get("oai-authenticated-user-email");
