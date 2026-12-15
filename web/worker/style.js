@@ -105,6 +105,7 @@ h2{font-size:clamp(1.35rem,2.15vw,1.9rem);line-height:1.12;letter-spacing:-.043e
 #pending span:nth-child(3){animation-delay:.3s}
 @keyframes wait{50%{transform:translateY(-4px)}}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.unit{white-space:nowrap}
 .examples{display:flex;gap:10px;margin:12px var(--gutter) 18px}
 .example{justify-content:center;flex:1 1 auto;padding:9px 6px;gap:7px;
  font-size:clamp(.875rem,2.48cqi,1rem);letter-spacing:-.02em;font-weight:610;background:var(--sheet);white-space:nowrap;
@@ -232,6 +233,11 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
 @media(max-width:570px){
  :root{--gutter:13px}
  .wrap{width:91%}
+ .poster .label,.poster button,.example,.privacy,.admin .pane h2,dialog h2{text-wrap:balance}
+ .poster .label,.desk .label,.choices button{max-width:100%}
+ .msg,.choices button,.admin .pane h2,dialog h2{overflow-wrap:anywhere}
+ .msg{padding:10px 12px;max-width:96%}
+ .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr))}
  .mast .wrap{flex-wrap:wrap;justify-content:space-between;column-gap:4px;row-gap:0;padding-top:10px}
  .admin .mast .wrap{padding-top:0}
  .mast nav{width:100%;order:3;gap:23px;justify-content:flex-end}
@@ -256,7 +262,7 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
  #welcome h2{font-size:1.86rem}
  #welcome p{font-size:1rem;line-height:1.34;max-width:21em}
  .examples{gap:7px}
- .example{white-space:normal;line-height:1.12;min-height:42px;padding:6px 3px;flex:1 1 0}
+ .example{white-space:normal;line-height:1.2;min-height:44px;padding:6px 2px;overflow-wrap:anywhere}
  .example .icon{display:none}
  .privacy{font-size:.78rem}
  .admin .pane{padding:18px}
@@ -268,7 +274,6 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
  .admin #theme{--track:68px}
  .poster button{font-size:.875rem}
  .chat{height:475px}
- .label{max-width:100%}
  .examples{gap:5px}
  .chat>.privacy{margin-bottom:11px}
 }

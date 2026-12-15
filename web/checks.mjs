@@ -246,7 +246,12 @@ for (const path of ['/events.json','/queue','/verify','/change']) {
 }
 const dashboard = await (await admin('')).text();
 const login = await (await admin('',{})).text();
+assert.ok(page.includes('общежития&nbsp;№&nbsp;14'));
+assert.ok(page.includes('Название <span class="unit">Wi-Fi</span>'));
+assert.ok(page.includes('в&nbsp;Groq.'));
 for (const view of [page,login,dashboard]) {
+  assert.ok(view.includes('Н.&nbsp;Э.&nbsp;Баумана'));
+  assert.ok(view.includes('.unit{white-space:nowrap}'));
   assert.match(view, /role="switch" aria-label="Тёмная тема"/);
   assert.match(view, /class="spektr"/);
   assert.match(view, /id="rear-tower"/);

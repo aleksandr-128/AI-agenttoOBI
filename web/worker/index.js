@@ -256,7 +256,7 @@ function masthead(staff) {
    <svg aria-hidden="true" viewBox="0 0 52 50" fill="currentColor">
     <path d="M1 43L9 16H17L9 43ZM13 43L23 10H31L21 43ZM25 43L37 4H45L33 43ZM37 43L44 20H52L45 43Z"/>
    </svg>
-   <div>МГТУ им. Н. Э. Баумана<small>Учебный проект</small></div>
+   <div>МГТУ им. Н.&nbsp;Э.&nbsp;Баумана<small>Учебный проект</small></div>
   </div>
   ${staff?'':`<nav aria-label="Информация"><button class="action" id="report" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 20v-7M11 20V4m7 16V9"/></svg>Отчёт</button>
 <button class="action" id="rules" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6ZM8 12l3 3 5-6"/></svg>Правила</button>
@@ -269,7 +269,7 @@ function masthead(staff) {
 
 function poster(staff) {
   return `<div class="poster">
-   <p class="label">${staff?'Кабинет дежурного':'IT-поддержка общежития № 14'}</p>
+   <p class="label">${staff?'Кабинет дежурного':'IT-поддержка общежития&nbsp;№&nbsp;14'}</p>
    ${title}
    ${collage}
    ${staff?'':`<nav aria-label="Заявки"><button class="action" id="new-ticket" type="button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 7v10M7 12h10M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2Z"/></svg>Создать заявку</button>
@@ -292,16 +292,16 @@ ${poster(false)}
 <div id="messages" role="log" aria-live="polite">
 <div id="welcome">${mascot}
 <h2>Чем <span>помочь?<svg aria-hidden="true" viewBox="0 0 195 14" preserveAspectRatio="none" fill="currentColor"><path d="M2 10Q93 -7 193 6L189 10Q127 4 54 11L72 7L5 14Z"/><path d="M19 11Q110 4 157 12Q118 8 73 13Z"/></svg></span></h2>
-<p>Помогу подключиться к Wi-Fi, восстановить доступ или оформить заявку.</p></div></div>
+<p>Помогу подключиться <span class="unit">к Wi-Fi,</span> восстановить доступ или оформить заявку.</p></div></div>
 <div id="pending" role="status" hidden><span></span><span></span><span></span> Ищу ответ</div>
 <div class="examples" id="examples">
 <button type="button" class="example" data-question="/faq" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></svg>Все вопросы</button>
-<button type="button" class="example" data-question="Как называется наша сеть?"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1"/></svg>Название Wi-Fi</button>
+<button type="button" class="example" data-question="Как называется наша сеть?"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1"/></svg><span>Название <span class="unit">Wi-Fi</span></span></button>
 <button type="button" class="example" data-question="Забыл пароль. Можно восстановить его здесь?"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M14 13a6 6 0 1 0-3-3L2 19v3h5v-3h3v-2ZM17 7h.1"/></svg>Забыл пароль</button>
 
 </div>
 <form id="chat"><input id="question" placeholder="Задайте вопрос…" aria-label="Вопрос" maxlength="400" required autocomplete="off"><button id="submit" type="submit" aria-label="Отправить"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 10 21 3 14 21 11 13 3 10ZM11 13 21 3"/></svg></button></form>
-<p class="privacy">Не пишите пароли и личные данные. Вопросы вне справочника могут передаваться в Groq.</p>
+<p class="privacy">Не пишите пароли и личные данные. Вопросы вне справочника могут передаваться в&nbsp;Groq.</p>
 <dialog id="ticket-dialog" aria-labelledby="ticket-title">
 <h2 id="ticket-title">Заявка дежурному</h2>
 <form id="ticket-form">
