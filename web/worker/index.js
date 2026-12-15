@@ -194,7 +194,7 @@ const faq = [
   ],
   [
     "Могу приложить фотографию к заявке?",
-    "Консольная версия принимает текстовые команды."
+    "Фото прикрепить нельзя. На сайте выберите тип обращения и зону в форме «Создать заявку». В консоли используйте /ticket."
   ],
   [
     "Что делать, если бот не понял вопрос?",
@@ -226,7 +226,7 @@ const faq = [
   ],
   [
     "Каким способом проверить журнал?",
-    "Запусти python3 verify.py spektr.sqlite в папке проекта."
+    "На сайте владелец открывает кабинет дежурного и нажимает «Проверить цепочку». Для локальной базы выполните python3 verify.py spektr.sqlite в папке проекта."
   ],
   [
     "Можно ли проверять копию базы?",
@@ -461,11 +461,31 @@ const unknown = "Я могу помочь с интернетом и заявк�
 const normalize = text => (text.toLowerCase().replaceAll("ё", "е").match(/[а-яa-z0-9]+/g) || []).join(" ");
 const normalizedQuestions = faq.map(([question]) => normalize(question));
 
+// Keep the wording in the FAQ and match paraphrases without relying on row numbers.
+const answers = new Map(faq);
+function relatedAnswer(q) {
+  if (/журнал/.test(q) && /провер|сверить|убедиться/.test(q) &&
+      /целостност|цепочк|изменени|подмен|хеш/.test(q)) {
+    return answers.get("Каким способом проверить журнал?");
+  }
+  if (/устройств|гаджет|телефон.*ноутбук|ноутбук.*телефон/.test(q) &&
+      /сколько|лимит|одновременно|максимум/.test(q) &&
+      /карточк|карт[уеы]|подключ|привяз/.test(q)) {
+    return answers.get("Можно подключить и телефон, и ноутбук?");
+  }
+  if (/фото|снимок|скриншот|изображени/.test(q) &&
+      /прикреп|прилож|загруз|добавить/.test(q) && /заявк|обращени/.test(q)) {
+    return answers.get("Могу приложить фотографию к заявке?");
+  }
+}
+
 function fromFaq(question) {
   const normalized = normalize(question);
   const index = normalizedQuestions.findIndex(entry => entry === normalized);
   if (index >= 0) return faq[index][1];
   if (normalized.length < 12) return null;
+  const related = relatedAnswer(normalized);
+  if (related) return related;
   const matches = normalizedQuestions.flatMap((entry, i) => entry.includes(normalized) ? [i] : []);
   return matches.length === 1 ? faq[matches[0]][1] : null;
 }

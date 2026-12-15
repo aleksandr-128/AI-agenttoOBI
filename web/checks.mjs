@@ -60,6 +60,19 @@ try {
     assert.equal(reply.ticket, undefined);
   }
   assert.equal(calls, 0);
+  for (const [text, pattern] of [
+    ['Сколько гаджетов разрешается привязать к одной карточке доступа?', /два устройства/],
+    ['Сколько устройств можно подключить одновременно?', /два устройства/],
+    ['Как проверить целостность цепочки событий журнала?', /Проверить цепочку.*verify.py/],
+    ['Как проверяют журнал на изменения?', /Проверить цепочку/],
+    ['Возможно ли прикрепить снимок к обращению?', /Фото прикрепить нельзя.*тип обращения.*зону/],
+    ['Как добавить фото к заявке?', /Фото прикрепить нельзя/],
+  ]) {
+    const reply = await ask(text, 'gsk_test');
+    assert.equal(reply.source, 'faq', text);
+    assert.match(reply.answer, pattern);
+  }
+  assert.equal(calls, 0);
   for (const greeting of ['Привет!', 'приииивеетт', 'ПРИВЕЕЕЕТ 👋', 'hi', 'Helloooo', 'Здрааавствуйте']) {
     assert.match((await ask(greeting, 'gsk_test')).answer, /Здравствуйте/, greeting);
   }
@@ -79,6 +92,9 @@ try {
   assert.match(reply.answer, /обнови список сетей/);
   assert.ok(!JSON.stringify(reply).includes('gsk_test'));
   globalThis.fetch = async () => Response.json({choices:[{message:{content:'0'}}]});
+  for (const text of ['Сколько устройств в мире?', 'Как проверить журнал оценок?', 'Как загрузить фото на телефон?']) {
+    assert.equal((await ask(text, 'gsk_test')).action, 'уточнение', text);
+  }
   const missed = await ask(question, 'gsk_test');
   assert.equal(missed.action, 'уточнение');
   assert.doesNotMatch(missed.answer, /ticket|заменив|faq/);
