@@ -237,7 +237,7 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
  .poster .label,.desk .label,.choices button{max-width:100%}
  .msg,.choices button,.admin .pane h2,dialog h2{overflow-wrap:anywhere}
  .msg{padding:10px 12px;max-width:96%}
- .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5rem,100%),1fr))}
+ .examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .mast .wrap{flex-wrap:wrap;justify-content:space-between;column-gap:4px;row-gap:0;padding-top:10px}
  .admin .mast .wrap{padding-top:0}
  .mast nav{width:100%;order:3;gap:23px;justify-content:flex-end}
@@ -256,7 +256,7 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
  .poster nav{gap:10px;margin-top:16px}
  .poster button{font-size:.9rem;gap:5px;line-height:1.15;min-height:45px;padding:6px 3px;border-width:2px}
  .poster button .icon{width:17px;height:17px}
- .chat{height:clamp(444px,calc(100svh - 310px),570px)}
+ .chat{height:clamp(475px,calc(100svh - 310px),570px)}
  .mascot{width:clamp(94px,15svh,140px)}
  #welcome{padding:0}
  #welcome h2{font-size:1.86rem}
@@ -275,6 +275,9 @@ dialog form button:last-child,#refresh{color:#fff;background:var(--blue)}
  .poster button{font-size:.875rem}
  .chat{height:475px}
  .examples{gap:5px}
+ .example{font-size:.8125rem}
+ .mascot{width:85px}
+ #welcome p{font-size:.9375rem;margin-top:12px}
  .chat>.privacy{margin-bottom:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
